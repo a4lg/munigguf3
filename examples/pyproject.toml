@@ -1,0 +1,63 @@
+[project]
+name = "munigguf3-cli"
+version = "1.0.0rc4"
+description = "CLI utilities to handle/inspect GGUF files"
+authors = [{ name = "Tsukasa OI", email = "floss_llm@irq.a4lg.com" }]
+license = "MIT"
+license-files = ["LICENSE"]
+readme = "CLI_README.md"
+requires-python = ">=3.13"
+keywords = ["llm", "gguf", "ggml", "llama.cpp"]
+classifiers = [
+    "Development Status :: 4 - Beta",                             # TODO: update on release
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Utilities",
+]
+dependencies = [
+    "munigguf3==1.0.0rc4", # TODO: update on release
+    "natsort>=8.4.0",
+    "termcolor>=3.4.0",
+    "wcwidth>=0.9.6",
+    "xxhash>=4.1.0",
+]
+
+[project.scripts]
+gguf-dump-metadata-info = "munigguf3_cli.dump_metadata_info:main"
+gguf-dump-tensor-info = "munigguf3_cli.dump_tensor_info:main"
+gguf-hash-tensors = "munigguf3_cli.hash_tensors:main"
+gguf-make-tensor-recipe = "munigguf3_cli.make_tensor_recipe:main"
+
+[build-system]
+requires = ["hatchling>=1.33"]
+build-backend = "hatchling.build"
+
+[tool.uv]
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "*.py" },
+    { file = "CLI_README.md" },
+    { file = "LICENSE" },
+]
+
+[tool.uv.sources]
+munigguf3 = { workspace = true }
+
+[tool.hatch.build.targets.sdist]
+only-include = [
+    "dump-metadata-info.py",
+    "dump-tensor-info.py",
+    "hash-tensors.py",
+    "make-tensor-recipe.py",
+]
+
+[tool.hatch.build.targets.wheel.force-include]
+"dump-metadata-info.py" = "munigguf3_cli/dump_metadata_info.py"
+"dump-tensor-info.py" = "munigguf3_cli/dump_tensor_info.py"
+"hash-tensors.py" = "munigguf3_cli/hash_tensors.py"
+"make-tensor-recipe.py" = "munigguf3_cli/make_tensor_recipe.py"
