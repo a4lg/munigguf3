@@ -8,7 +8,6 @@ from munigguf3 import MultiGGUFFiles
 
 
 def test_format_shard_path() -> None:
-    # Function to test.
     FN = 'abc-00001-of-00002.gguf'
 
     # Unchanged (with/without None)
