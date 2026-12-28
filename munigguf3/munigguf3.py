@@ -1797,14 +1797,14 @@ class GGUFFile[Q: GGMLQuantizationTypeBase = GGMLQuantizationType]:
         curr: int = writer.tell()
         new_offset: int = Data.alignup_size(curr, alignment)
         padding: int = new_offset - curr
-        # Padding behavior is matched to `llama-gguf-split`.
-        writer.write(b'\0' * padding)
+        # Padding behavior is matched to `llama-gguf-split` by default.
         for tensor in self.tensors.values():
+            writer.write(b'\0' * padding)
             tensor.serialize_data(writer)
             curr = writer.tell()
             new_offset = Data.alignup_size(curr, alignment)
             padding = new_offset - curr
-            writer.write(b'\0' * padding)
+        writer.write(b'\0' * padding)
 
     def __enter__(self) -> Self:
         self.__scoped = True
