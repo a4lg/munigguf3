@@ -50,21 +50,22 @@ def test_format_shard_path() -> None:
     ):
         _ = MultiGGUFFiles.format_shard_path('abc.gguf')
 
-
-@pytest.mark.parametrize('n', [-1, 0, 100000])
-def test_invalid_update(n: int) -> None:
-    FN = 'abc-00001-of-00002.gguf'
-    with pytest.raises(ValueError, match='^`index` is out of range$'):
-        _ = MultiGGUFFiles.format_shard_path(FN, index=n)
-    with pytest.raises(ValueError, match='^`total` is out of range$'):
-        _ = MultiGGUFFiles.format_shard_path(FN, total=n)
-
-
-@pytest.mark.parametrize('n', [1, 2, 99999])
-def test_valid_update(n: int) -> None:
-    FN = 'abc-00001-of-00002.gguf'
-    assert MultiGGUFFiles.format_shard_path(FN, index=n) == f'abc-{n:05d}-of-00002.gguf'
-    assert MultiGGUFFiles.format_shard_path(FN, total=n) == f'abc-00001-of-{n:05d}.gguf'
+    # Valid numbers
+    for n in [1, 2, 99999]:
+        assert (
+            MultiGGUFFiles.format_shard_path(FN, index=n)
+            == f'abc-{n:05d}-of-00002.gguf'
+        )
+        assert (
+            MultiGGUFFiles.format_shard_path(FN, total=n)
+            == f'abc-00001-of-{n:05d}.gguf'
+        )
+    # Invalid numbers
+    for n in [-1, 0, 100000]:
+        with pytest.raises(ValueError, match='^`index` is out of range$'):
+            _ = MultiGGUFFiles.format_shard_path(FN, index=n)
+        with pytest.raises(ValueError, match='^`total` is out of range$'):
+            _ = MultiGGUFFiles.format_shard_path(FN, total=n)
 
 
 def test_surgerical_editing() -> None:
