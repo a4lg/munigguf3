@@ -5,22 +5,13 @@ It also tests all implemented llama.cpp forks.
 
 import pytest
 
-from munigguf3 import GGMLQuantizationType, GGMLQuantizationTypeBase
-from munigguf3.forks.bonsai import PrismMLQuantizationType
-from munigguf3.forks.ik_llama import IkLlamaQuantizationType
-from munigguf3.forks.rocmfpx import ROCmFPXQuantizationType
+from munigguf3 import GGMLQuantizationTypeBase
+
+from .all import ALL_QUANT_TYPES
 
 NONQUANT_NAMES = {'I8', 'I16', 'I32', 'I64', 'F16', 'F32', 'F64', 'BF16', 'F8_E4M3'}
 
 
-@pytest.mark.parametrize(
-    'quant',
-    [
-        *GGMLQuantizationType,
-        *IkLlamaQuantizationType,
-        *PrismMLQuantizationType,
-        *ROCmFPXQuantizationType,
-    ],
-)
+@pytest.mark.parametrize('quant', ALL_QUANT_TYPES)
 def test_is_quantized(quant: GGMLQuantizationTypeBase) -> None:
     assert quant.is_quantized == (quant.name not in NONQUANT_NAMES)

@@ -5,21 +5,12 @@ Tests whether basic information
 
 import pytest
 
-from munigguf3 import GGMLQuantizationType, GGMLQuantizationTypeBase
-from munigguf3.forks.bonsai import PrismMLQuantizationType
-from munigguf3.forks.ik_llama import IkLlamaQuantizationType
-from munigguf3.forks.rocmfpx import ROCmFPXQuantizationType
+from munigguf3 import GGMLQuantizationTypeBase
+
+from .all import ALL_QUANT_TYPES
 
 
-@pytest.mark.parametrize(
-    'quant',
-    [
-        *GGMLQuantizationType,
-        *IkLlamaQuantizationType,
-        *PrismMLQuantizationType,
-        *ROCmFPXQuantizationType,
-    ],
-)
+@pytest.mark.parametrize('quant', ALL_QUANT_TYPES)
 def test_quant_basic_info_implemented(quant: GGMLQuantizationTypeBase) -> None:
     assert type(quant.is_quantized) is bool
     assert type(quant.block_size) is int
