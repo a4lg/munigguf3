@@ -178,7 +178,7 @@ def test_default_props_for_mainline_ikllama(
 ) -> None:
     size_per_rows = size_per_row * rows
     assert quant.get_tensor_size([rows, cols]) == size_per_rows
-    # For all quants above, additional_bytes_per_tensor == 0,
-    # making following expression valid.
+    assert quant.additional_bytes_per_tensor == 0  # Prerequisite for the next test.
+    # Following expression is valid.
     for k in range(2, 20):
         assert quant.get_tensor_size([rows * k, cols]) == size_per_rows * k
