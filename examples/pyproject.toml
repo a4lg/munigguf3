@@ -27,6 +27,10 @@ dependencies = [
     "xxhash>=4.1.0",
 ]
 
+[project.urls]
+Homepage = "https://github.com/a4lg/munigguf3"
+Repository = "https://github.com/a4lg/munigguf3"
+
 [project.scripts]
 gguf-dump-metadata-info = "munigguf3_cli.dump_metadata_info:main"
 gguf-dump-tensor-info = "munigguf3_cli.dump_tensor_info:main"
