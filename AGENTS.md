@@ -4,7 +4,7 @@ This file provides guidance to coding agents working in this repository.
 
 ## Purpose
 
-This repository builds two distributions.
+This repository builds two distributions for release.
 
 1. **`munigguf3`** is a small library scoped to **patching KV values
    (metadata)** and **grafting tensors** in existing `.gguf` files. Keep the
@@ -136,7 +136,8 @@ environment can hide missing dependency declarations.
 
 ### Dependencies and releases
 
-Use the two `pyproject.toml` files for current version constraints.
+Use the root `pyproject.toml` and `examples/pyproject.toml` for the
+library's and CLI's current version constraints, respectively.
 
 - `uv add <pkg>` targets the library's runtime dependencies.
 - `uv add --package munigguf3-cli <pkg>` targets `examples/pyproject.toml`.
