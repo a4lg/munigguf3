@@ -1,6 +1,6 @@
 [project]
 name = "munigguf3-cli"
-version = "1.0.0rc4"
+version = "1.0.0"
 description = "CLI utilities to handle/inspect GGUF files"
 authors = [{ name = "Tsukasa OI", email = "floss_llm@irq.a4lg.com" }]
 license = "MIT"
@@ -9,7 +9,7 @@ readme = "CLI_README.md"
 requires-python = ">=3.13"
 keywords = ["llm", "gguf", "ggml", "llama.cpp"]
 classifiers = [
-    "Development Status :: 4 - Beta",                             # TODO: update on release
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
@@ -20,7 +20,7 @@ classifiers = [
     "Topic :: Utilities",
 ]
 dependencies = [
-    "munigguf3==1.0.0rc4", # TODO: update on release
+    "munigguf3>=1.0.0,<2.0.0",
     "natsort>=8.4.0",
     "termcolor>=3.4.0",
     "wcwidth>=0.9.6",
