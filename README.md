@@ -33,7 +33,7 @@ Additional: CLI Utilities
 --------------------------
 
 Generic utilities built upon this library (`munigguf3`) is available
-as the package `munigguf3-cli`.
+[as the package `munigguf3-cli`](https://pypi.org/project/munigguf3-cli/).
 
 ### Available Utilities
 

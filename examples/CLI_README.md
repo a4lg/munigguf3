@@ -1,8 +1,9 @@
 munigguf3-cli: CLI utilities to handle/inspect GGUF files
 ==========================================================
 
-This package provides general-purpose CLI commands utilizing `munigguf3`,
-a small yet unified, purpose-built GGUF library.
+This package provides general-purpose CLI commands utilizing
+[`munigguf3`](https://pypi.org/project/munigguf3/), a small yet unified,
+purpose-built GGUF library.
 
 *   `gguf-dump-metadata-info`  
     Dump metadata information from GGUF files to the standard output.
