@@ -1524,6 +1524,7 @@ class GGUFFileLoader:
         return obj
 
     def __enter__(self) -> Self:
+        # A subclass may override it.
         return self
 
     def __exit__(
@@ -1532,6 +1533,7 @@ class GGUFFileLoader:
         exc: BaseException | None,
         tb: TracebackType | None,
     ) -> None:
+        # A subclass may override it.
         pass
 
 
