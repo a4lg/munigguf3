@@ -974,7 +974,7 @@ class GGUFMetadataValue:
             if value.__tag == GGUFMetadataValueType.ARRAY:
                 # Complex type (may be jagged or heterogeneous):
                 # Keep 2nd-level (and below) values as raw bytes.
-                # Note that no UTF-8 validity checks are performed.
+                # Note that no UTF-8 / Boolean validity checks are performed.
                 buffer = io.BytesIO()
                 for _ in range(value.__len):
                     cls.read_value_bytes_and_copy(
@@ -1016,7 +1016,7 @@ class GGUFMetadataValue:
             if tag == GGUFMetadataValueType.ARRAY:
                 # Complex type (may be jagged or heterogeneous):
                 # Keep 2nd-level (and below) values as raw bytes.
-                # Note that no UTF-8 validity checks are performed.
+                # Note that no UTF-8 / Boolean validity checks are performed.
                 for _ in range(lln):
                     cls.read_value_bytes_and_ignore(GGUFMetadataValueType.ARRAY, reader)
             elif tag == GGUFMetadataValueType.STRING:
