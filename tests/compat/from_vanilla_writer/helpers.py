@@ -10,7 +10,13 @@ import numpy as np
 from gguf import GGUFWriter
 from numpy.typing import NDArray
 
-from munigguf3 import GGUFFile, GGUFMetadataValue, GGUFMetadataValueType, GGUFTensor
+from munigguf3.munigguf3 import (
+    Data,
+    GGUFFile,
+    GGUFMetadataValue,
+    GGUFMetadataValueType,
+    GGUFTensor,
+)
 
 type Expected = str | list[str] | np.generic | NDArray[np.generic]
 type MetadataCase = tuple[Callable[[GGUFWriter, Any], None], Expected]
@@ -39,7 +45,7 @@ def assert_metadata(
         tag = (
             GGUFMetadataValueType.STRING
             if isinstance(value, (str, list))
-            else GGUFMetadataValueType[value.dtype.name.upper()]
+            else Data.get_metadata_tag_from_numpy(value.dtype)
         )
         assert field.typetag == (length is not None, tag), key
         assert field.length == length, key
