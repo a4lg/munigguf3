@@ -1,6 +1,8 @@
 munigguf3-cli: CLI utilities to handle/inspect GGUF files
 ==========================================================
 
+This package is [available at PyPI](https://pypi.org/project/munigguf3-cli/).
+
 This package provides general-purpose CLI commands utilizing
 [`munigguf3`](https://pypi.org/project/munigguf3/), a small yet unified,
 purpose-built GGUF library.

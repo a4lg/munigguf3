@@ -1,6 +1,8 @@
 munigguf3: a small yet unified, purpose-built GGUF library
 ===========================================================
 
+This package is [available at PyPI](https://pypi.org/project/munigguf3/).
+
 This is a *small* GGUF implementation, intentionally scoped to two jobs on
 existing GGUF files:
 
