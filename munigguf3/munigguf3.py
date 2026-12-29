@@ -39,7 +39,7 @@ from bisect import bisect
 from collections.abc import Iterable, Iterator, Sized
 from dataclasses import dataclass
 from enum import IntEnum, auto, unique
-from functools import reduce
+from functools import lru_cache, reduce
 from types import TracebackType
 from typing import TYPE_CHECKING, Any, BinaryIO, ClassVar, Self, cast, overload
 
@@ -425,6 +425,7 @@ class Data:
             )
         return data
 
+    @lru_cache(maxsize=256)
     @staticmethod
     def get_metadata_tag_from_numpy(dtype: np.dtype) -> GGUFMetadataValueType:
         for k, v in GGUF_VALUE_INFO_MAP_FIXED.items():
