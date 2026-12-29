@@ -389,7 +389,7 @@ def test_value_deserialize(
     if isinstance(value, np.ndarray):
         meta_value = typing.cast(np.ndarray, meta_value)
         # Check dtype (exact match) and all elements
-        assert np.isdtype(meta_value.dtype, value.dtype)
+        assert meta_value.dtype == value.dtype
         assert np.all(meta_value == value)
     else:
         assert meta_value == value
@@ -416,7 +416,7 @@ def test_value_from_raw_bytes(
     if isinstance(value, np.ndarray):
         meta_value = typing.cast(np.ndarray, meta_value)
         # Check dtype (exact match) and all elements
-        assert np.isdtype(meta_value.dtype, value.dtype)
+        assert meta_value.dtype == value.dtype
         assert np.all(meta_value == value)
     else:
         assert meta_value == value
