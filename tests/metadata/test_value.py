@@ -284,6 +284,15 @@ TESTCASES = [
         id='ARRAY_UINT8',
     ),
     pytest.param(
+        # UINT32(ARRAY) + UINT32(TYPE:UINT16) + UINT64(3) + data...
+        b'\x09\x00\x00\x00\x02\x00\x00\x00\x03\x00\x00\x00\x00\x00\x00\x00'
+        + b'\x01\x00\x02\x00\x03\x00',
+        np.array([1, 2, 3], dtype=np.uint16),
+        'UINT16[3]',
+        3,
+        id='ARRAY_UINT16',
+    ),
+    pytest.param(
         # UINT32(ARRAY) + UINT32(TYPE:STRING) + UINT64(2) + data...
         b'\x09\x00\x00\x00\x08\x00\x00\x00\x02\x00\x00\x00\x00\x00\x00\x00'
         + b'\x03\x00\x00\x00\x00\x00\x00\x00ABC'
@@ -389,7 +398,7 @@ def test_value_deserialize(
     if isinstance(value, np.ndarray):
         meta_value = typing.cast(np.ndarray, meta_value)
         # Check dtype (exact match) and all elements
-        assert meta_value.dtype == value.dtype
+        assert meta_value.dtype == value.dtype.newbyteorder('<')
         assert np.all(meta_value == value)
     else:
         assert meta_value == value
@@ -416,7 +425,7 @@ def test_value_from_raw_bytes(
     if isinstance(value, np.ndarray):
         meta_value = typing.cast(np.ndarray, meta_value)
         # Check dtype (exact match) and all elements
-        assert meta_value.dtype == value.dtype
+        assert meta_value.dtype == value.dtype.newbyteorder('<')
         assert np.all(meta_value == value)
     else:
         assert meta_value == value
