@@ -47,25 +47,58 @@ def test_empty_file(tmp_path: Path, padded: bool) -> None:
 
 
 @pytest.mark.parametrize(
-    'add_scalar, values',
+    'add_scalar, values, value_type',
     [
-        (GGUFWriter.add_uint8, np.array([255, 0], np.uint8)),
-        (GGUFWriter.add_int8, np.array([-128, 127], np.int8)),
-        (GGUFWriter.add_uint16, np.array([0xFEDC, 0, 65535], np.uint16)),
-        (GGUFWriter.add_int16, np.array([-32768, 32767], np.int16)),
-        (GGUFWriter.add_uint32, np.array([2**32 - 1, 0x01234567], np.uint32)),
-        (GGUFWriter.add_int32, np.array([-(2**31), 2**31 - 1], np.int32)),
-        (GGUFWriter.add_uint64, np.array([2**64 - 1, 2**53 + 1], np.uint64)),
-        (GGUFWriter.add_int64, np.array([-(2**63), 2**63 - 1], np.int64)),
-        (GGUFWriter.add_float32, np.array([-1.25, np.inf, np.nan], np.float32)),
-        (GGUFWriter.add_float64, np.array([1 + 2**-40, -np.inf, 1e100], np.float64)),
-        (GGUFWriter.add_bool, np.array([False, True], np.bool_)),
+        (GGUFWriter.add_uint8, np.array([255, 0], np.uint8), GGUFValueType.UINT8),
+        (GGUFWriter.add_int8, np.array([-128, 127], np.int8), GGUFValueType.INT8),
+        (
+            GGUFWriter.add_uint16,
+            np.array([0xFEDC, 0, 65535], np.uint16),
+            GGUFValueType.UINT16,
+        ),
+        (
+            GGUFWriter.add_int16,
+            np.array([-32768, 32767], np.int16),
+            GGUFValueType.INT16,
+        ),
+        (
+            GGUFWriter.add_uint32,
+            np.array([2**32 - 1, 0x01234567], np.uint32),
+            GGUFValueType.UINT32,
+        ),
+        (
+            GGUFWriter.add_int32,
+            np.array([-(2**31), 2**31 - 1], np.int32),
+            GGUFValueType.INT32,
+        ),
+        (
+            GGUFWriter.add_uint64,
+            np.array([2**64 - 1, 2**53 + 1], np.uint64),
+            GGUFValueType.UINT64,
+        ),
+        (
+            GGUFWriter.add_int64,
+            np.array([-(2**63), 2**63 - 1], np.int64),
+            GGUFValueType.INT64,
+        ),
+        (
+            GGUFWriter.add_float32,
+            np.array([-1.25, np.inf, np.nan], np.float32),
+            GGUFValueType.FLOAT32,
+        ),
+        (
+            GGUFWriter.add_float64,
+            np.array([1 + 2**-40, -np.inf, 1e100], np.float64),
+            GGUFValueType.FLOAT64,
+        ),
+        (GGUFWriter.add_bool, np.array([False, True], np.bool_), GGUFValueType.BOOL),
     ],
 )
 def test_numeric_types(
     tmp_path: Path,
     add_scalar: Callable[[GGUFWriter, str, Any], None],
     values: NDArray[np.generic],
+    value_type: GGUFValueType,
 ) -> None:
     writer = GGUFWriter(tmp_path / 'numeric.gguf', arch='llama')
     add_scalar(writer, 'scalar', values[0].item())
@@ -74,7 +107,7 @@ def test_numeric_types(
         'vector',
         values.tolist(),
         GGUFValueType.ARRAY,
-        sub_type=GGUFValueType[values.dtype.name.upper()],
+        sub_type=value_type,
     )
     check_written_metadata(writer, {'scalar': values[0], 'vector': values})
 
