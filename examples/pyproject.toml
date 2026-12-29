@@ -20,7 +20,7 @@ classifiers = [
     "Topic :: Utilities",
 ]
 dependencies = [
-    "munigguf3>=1.0.0,<2.0.0",
+    "munigguf3~=1.0",
     "natsort>=8.4.0",
     "termcolor>=3.4.0",
     "wcwidth>=0.9.6",
