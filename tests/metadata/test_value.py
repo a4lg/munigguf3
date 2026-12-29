@@ -10,7 +10,7 @@ import typing
 import numpy as np
 import pytest
 
-from munigguf3 import GGUFMetadataValue
+from munigguf3.munigguf3 import Data, GGUFMetadataValue, GGUFMetadataValueType
 
 TESTCASES = [
     pytest.param(
@@ -681,6 +681,39 @@ def test_value_construct_unsupported_array(value: typing.Any) -> None:
         TypeError, match=r'^if `value` is a list, it must be list\[str\]$'
     ):
         _ = GGUFMetadataValue(value)
+
+
+@pytest.mark.parametrize(
+    'fmtstr, dtype, expected',
+    [
+        ('u1', np.uint8, GGUFMetadataValueType.UINT8),
+        ('u2', np.uint16, GGUFMetadataValueType.UINT16),
+        ('u4', np.uint32, GGUFMetadataValueType.UINT32),
+        ('u8', np.uint64, GGUFMetadataValueType.UINT64),
+        ('i1', np.int8, GGUFMetadataValueType.INT8),
+        ('i2', np.int16, GGUFMetadataValueType.INT16),
+        ('i4', np.int32, GGUFMetadataValueType.INT32),
+        ('i8', np.int64, GGUFMetadataValueType.INT64),
+        ('f4', np.float32, GGUFMetadataValueType.FLOAT32),
+        ('f8', np.float64, GGUFMetadataValueType.FLOAT64),
+        ('b1', np.bool_, GGUFMetadataValueType.BOOL),
+    ],
+)
+def test_value_tag_from_dtype(
+    fmtstr: str, dtype: type[np.generic], expected: GGUFMetadataValueType
+) -> None:
+    # Test string dtype and dtype created from string:
+    # Data.get_metadata_tag_from_numpy() ignores endianness.
+    for s in [fmtstr, f'<{fmtstr}', f'>{fmtstr}']:
+        assert Data.get_metadata_tag_from_numpy(np.dtype(s)) == expected
+        assert Data.get_metadata_tag_from_numpy(np.array([], dtype=s).dtype) == expected
+        assert (
+            Data.get_metadata_tag_from_numpy(np.array([], dtype=np.dtype(s)).dtype)
+            == expected
+        )
+    # Test object dtype (scalar / vector).
+    assert Data.get_metadata_tag_from_numpy(dtype().dtype) == expected
+    assert Data.get_metadata_tag_from_numpy(np.array([], dtype=dtype).dtype) == expected
 
 
 @pytest.mark.parametrize(
