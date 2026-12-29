@@ -105,6 +105,8 @@ Still, this library is designed to be relatively robust to prevent writing
 corrupted GGUF files.  As a result, it may reject some *technically* valid
 GGUF files that normal GGUF writers will *not* produce.
 
+See [SECURITY.md](https://github.com/a4lg/munigguf3/blob/116734bc19f98a799da1b07a0cb5fae5c6f4c63a/docs/SECURITY.md) for details.
+
 
 License
 --------
