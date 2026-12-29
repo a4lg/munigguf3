@@ -18,7 +18,7 @@ This repository builds two distributions for release.
 The historical examples in `examples/historical/` and one-off utilities in
 `examples/hacks/` are excluded from both distributions.
 
-The library's only runtime dependency outside the standard library is
+The base library's only runtime dependency outside the standard library is
 **`numpy`**. The upstream `gguf` package is a dev-only reference for the
 reader and writer compatibility tests in `tests/compat/`. Do not import
 or wrap it from `munigguf3`.
