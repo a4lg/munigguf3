@@ -31,15 +31,38 @@ def test_actualization_init() -> None:
     _ = gguf.tensors
     gguf.save(io.BytesIO())
 
-    # Non-default: tensors NOT actualized
+    # Non-default: tensors NOT actualized but empty
     gguf = GGUFFile(tensor_actualized=False)
     assert not gguf.tensor_actualized
-    with pytest.raises(ValueError, match='^tensor data not actualized$'):
-        _ = gguf.tensors
-    with pytest.raises(
-        ValueError, match='^all tensors must be actualized to serialize$'
-    ):
+    assert len(gguf.tensors) == 0
+    gguf.save(io.BytesIO())
+
+    # Non-default: tensors NOT actualized but empty (load variant)
+    gguf0 = GGUFFile()
+    with PreservedStreamPosition(f := io.BytesIO()):
+        gguf0.save(f)
+    with PreservedStreamPosition(f):
+        gguf = GGUFFile.load(f, actualize_tensors=False)
+        assert not gguf.tensor_actualized
+        assert len(gguf.tensors) == 0
         gguf.save(io.BytesIO())
+
+    # Non-default: tensors NOT actualized and NOT empty
+    gguf0 = GGUFFile()
+    gguf0.tensors['test'] = BytesBackedGGUFTensor(
+        GGUFTensorInfo(GGMLQuantizationType.I8, shape=[1]), b'\0'
+    )
+    with PreservedStreamPosition(f := io.BytesIO()):
+        gguf0.save(f)
+    with PreservedStreamPosition(f):
+        gguf = GGUFFile.load(f, actualize_tensors=False)
+        assert not gguf.tensor_actualized
+        with pytest.raises(ValueError, match='^tensor data not actualized$'):
+            _ = gguf.tensors
+        with pytest.raises(
+            ValueError, match='^all tensors must be actualized to serialize$'
+        ):
+            gguf.save(io.BytesIO())
 
 
 def test_actualization_tensors_and_metadata() -> None:

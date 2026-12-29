@@ -1608,7 +1608,7 @@ class GGUFFile[Q: GGMLQuantizationTypeBase = GGMLQuantizationType]:
 
     @property
     def tensors(self) -> dict[str, GGUFTensor[Q]]:
-        if not self.tensor_actualized:
+        if not self.tensor_actualized and len(self.headers.tensors) != 0:
             raise ValueError('tensor data not actualized')
         return cast(dict[str, GGUFTensor[Q]], self.headers.tensors)
 
@@ -1717,7 +1717,7 @@ class GGUFFile[Q: GGMLQuantizationTypeBase = GGMLQuantizationType]:
         writing mode is enabled (this is disabled by default as it creates a
         temporary file only for this purpose).
         """
-        if not self.tensor_actualized:
+        if not self.tensor_actualized and len(self.headers.tensors) != 0:
             raise ValueError('all tensors must be actualized to serialize')
         output: BinaryIO
         if isinstance(writer, (str, os.PathLike)):
