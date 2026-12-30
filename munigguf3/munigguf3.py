@@ -697,7 +697,7 @@ class GGUFMetadataValue:
                 raise TypeError('non-1D arrays are not supported for metadata values')
             self._tag = Data.get_metadata_tag_from_numpy(value.dtype)
             self._len = Data.check_len(value.shape[0])
-            self._val = value
+            self._val = value.copy()
         else:
             """
             Note for users:
@@ -861,6 +861,7 @@ class GGUFMetadataValue:
                 ok = np.isdtype(value.dtype, dtype) and len(value.shape) == 1
                 if ok:
                     newlen = Data.check_len(value.shape[0])
+                    value = value.copy()
         else:
             if self._tag == GGUFMetadataValueType.STRING:
                 ok = isinstance(value, str)
