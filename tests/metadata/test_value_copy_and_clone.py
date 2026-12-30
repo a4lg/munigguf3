@@ -97,7 +97,7 @@ def test_numpy_view_is_copied(use_setter: bool) -> None:
 
 
 @pytest.mark.parametrize('use_setter', [False, True], ids=['constructor', 'setter'])
-@pytest.mark.parametrize('items', [(), ('ABC', 'あ')], ids=['empty', 'nonempty'])
+@pytest.mark.parametrize('items', [(), ('ABC', 'अ')], ids=['empty', 'nonempty'])
 def test_string_list_is_copied(items: tuple[str, ...], use_setter: bool) -> None:
     source = list(items)
     meta = store_array(source, use_setter)
@@ -135,7 +135,7 @@ def test_numpy_view_is_retained_without_clone() -> None:
     )
 
 
-@pytest.mark.parametrize('items', [(), ('ABC', 'あ')], ids=['empty', 'nonempty'])
+@pytest.mark.parametrize('items', [(), ('ABC', 'अ')], ids=['empty', 'nonempty'])
 def test_string_list_is_retained_without_clone(items: tuple[str, ...]) -> None:
     source = list(items)
     meta = GGUFMetadataValue(source, clone=False)
