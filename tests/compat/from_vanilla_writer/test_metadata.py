@@ -35,15 +35,15 @@ def test_empty_file(tmp_path: Path, padded: bool) -> None:
         if padded:
             writer.write_tensors_to_file()
 
-    with GGUFFile.load(path) as model:
-        assert not model.metadata
-        assert not model.tensors
-        assert model.orig_headers_size == GGUF_HEADER_SIZE
-        assert model.orig_file_size == (
+    with GGUFFile.load(path) as gguf:
+        assert not gguf.metadata
+        assert not gguf.tensors
+        assert gguf.orig_headers_size == GGUF_HEADER_SIZE
+        assert gguf.orig_file_size == (
             GGUF_DEFAULT_ALIGNMENT if padded else GGUF_HEADER_SIZE
         )
-        assert model.alignment == GGUF_DEFAULT_ALIGNMENT
-        assert not model.orig_file_has_unused_data
+        assert gguf.alignment == GGUF_DEFAULT_ALIGNMENT
+        assert not gguf.orig_file_has_unused_data
 
 
 @pytest.mark.parametrize(
@@ -151,11 +151,11 @@ def test_nested_arrays_and_metadata_modes(
     writer.add_tensor('bias', np.array([3, -2], np.int8))
     write_gguf(writer)
 
-    with GGUFLoader.load(BytesIO(path.read_bytes()), metadata=mode) as model:
-        assert model.alignment == 64
-        assert model.tensors['bias'].shape == [2]
-        assert tensor_bytes(model.tensors['bias']) == b'\x03\xfe'
-        fields = model.metadata.copy()
+    with GGUFLoader.load(BytesIO(path.read_bytes()), metadata=mode) as gguf:
+        assert gguf.alignment == 64
+        assert gguf.tensors['bias'].shape == [2]
+        assert tensor_bytes(gguf.tensors['bias']) == b'\x03\xfe'
+        fields = gguf.metadata.copy()
         if mode == GGUFPreservedMetadata.Full:
             assert fields.pop('general.architecture').value == 'llama'
             assert fields.pop('labels').value == ['first', 'second']
@@ -178,6 +178,6 @@ def test_nested_arrays_and_metadata_modes(
             },
         )
         skipped = {'general.architecture', 'nested', 'labels'}
-        assert model.skipped_metadata_keys == (
+        assert gguf.skipped_metadata_keys == (
             skipped if mode == GGUFPreservedMetadata.KeyOnly else set()
         )

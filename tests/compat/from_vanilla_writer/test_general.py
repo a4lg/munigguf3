@@ -82,12 +82,12 @@ def test_indexed_sources(tmp_path: Path) -> None:
     }
     for field, (add_model, add_dataset) in fields.items():
         for index in range(2):
-            model = f'Model {index} {field}'
-            dataset = f'Dataset {index} {field}'
-            add_model(index, model)
-            add_dataset(index, dataset)
-            expected[f'general.base_model.{index}.{field}'] = model
-            expected[f'general.dataset.{index}.{field}'] = dataset
+            model_name = f'Model {index} {field}'
+            dataset_name = f'Dataset {index} {field}'
+            add_model(index, model_name)
+            add_dataset(index, dataset_name)
+            expected[f'general.base_model.{index}.{field}'] = model_name
+            expected[f'general.dataset.{index}.{field}'] = dataset_name
     check_written_metadata(writer, expected)
 
 

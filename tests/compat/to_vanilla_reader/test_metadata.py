@@ -28,11 +28,11 @@ NUMERIC_VALUES: dict[GGUFValueType, NDArray[np.generic]] = {
 @pytest.mark.parametrize('tag', NUMERIC_VALUES, ids=lambda tag: tag.name)
 def test_numeric_metadata(tmp_path: Path, tag: GGUFValueType) -> None:
     values = NUMERIC_VALUES[tag]
-    model = GGUFFile()
-    model.metadata['test.scalar'] = GGUFMetadataValue(values[0])
-    model.metadata['test.array'] = GGUFMetadataValue(values)
+    gguf = GGUFFile()
+    gguf.metadata['test.scalar'] = GGUFMetadataValue(values[0])
+    gguf.metadata['test.array'] = GGUFMetadataValue(values)
     path = tmp_path / 'numeric.gguf'
-    model.save(path)
+    gguf.save(path)
 
     reader = GGUFReader(path)
     scalar = reader.fields['test.scalar']
@@ -44,16 +44,16 @@ def test_numeric_metadata(tmp_path: Path, tag: GGUFValueType) -> None:
 
 
 def test_strings_and_empty_arrays(tmp_path: Path) -> None:
-    model = GGUFFile()
+    gguf = GGUFFile()
     name = '日本語 🦙'
     tokens = ['<s>', '', 'a\0b', '你好', '👋']
-    model.metadata['general.name'] = GGUFMetadataValue(name)
-    model.metadata['general.description'] = GGUFMetadataValue('')
-    model.metadata['test.labels'] = GGUFMetadataValue([])  # array of strings
-    model.metadata['test.ids'] = GGUFMetadataValue(np.array([], dtype=np.uint32))
-    model.metadata['tokenizer.ggml.tokens'] = GGUFMetadataValue(tokens)
+    gguf.metadata['general.name'] = GGUFMetadataValue(name)
+    gguf.metadata['general.description'] = GGUFMetadataValue('')
+    gguf.metadata['test.labels'] = GGUFMetadataValue([])  # array of strings
+    gguf.metadata['test.ids'] = GGUFMetadataValue(np.array([], dtype=np.uint32))
+    gguf.metadata['tokenizer.ggml.tokens'] = GGUFMetadataValue(tokens)
     path = tmp_path / 'strings.gguf'
-    model.save(path)
+    gguf.save(path)
 
     reader = GGUFReader(path)
     assert reader.fields['general.name'].types == [GGUFValueType.STRING]
@@ -74,15 +74,15 @@ def test_strings_and_empty_arrays(tmp_path: Path) -> None:
 
 
 def test_nested_jagged_array(tmp_path: Path) -> None:
-    model = GGUFFile()
+    gguf = GGUFFile()
     # Jagged array: [[-3, 7], [-43]]
     rows = struct.pack('<IQ2h', GGUFValueType.INT16, 2, -3, 7) + struct.pack(
         '<IQh', GGUFValueType.INT16, 1, -43
     )
-    model.metadata['test.rows'] = GGUFMetadataValue.from_partially_read_complex(2, rows)
-    model.metadata['test.after'] = GGUFMetadataValue('end')
+    gguf.metadata['test.rows'] = GGUFMetadataValue.from_partially_read_complex(2, rows)
+    gguf.metadata['test.after'] = GGUFMetadataValue('end')
     path = tmp_path / 'rows.gguf'
-    model.save(path)
+    gguf.save(path)
 
     reader = GGUFReader(path)
     field = reader.fields['test.rows']
@@ -97,9 +97,9 @@ def test_nested_jagged_array(tmp_path: Path) -> None:
 
 
 def test_nested_heterogenous_array(tmp_path: Path) -> None:
-    model = GGUFFile()
+    gguf = GGUFFile()
     # Heterogenous array: [['A', 'BC', 'DEF'], [0x81, 0x82]]
-    model.metadata['test.rows'] = GGUFMetadataValue.from_raw_value_bytes(
+    gguf.metadata['test.rows'] = GGUFMetadataValue.from_raw_value_bytes(
         b'\x09\x00\x00\x00'  # gguf_metadata_kv_t.value_type
         + b'\x09\x00\x00\x00'  # gguf_metadata_kv_t.value.array.type
         + b'\x02\x00\x00\x00\x00\x00\x00\x00'  # gguf_metadata_kv_t.value.array.len
@@ -113,9 +113,9 @@ def test_nested_heterogenous_array(tmp_path: Path) -> None:
         # 0x81 is invalid prefix for UTF-8 string.
         + b'\x81\x00\x82\x00'  #  gguf_metadata_kv_t.value.array.array[1].array (int16_t[2])
     )
-    model.metadata['test.after'] = GGUFMetadataValue('end')
+    gguf.metadata['test.after'] = GGUFMetadataValue('end')
     path = tmp_path / 'rows.gguf'
-    model.save(path)
+    gguf.save(path)
 
     # GGUFReader cannot handle heterogenous array (for now).
     reader = GGUFReader(path)

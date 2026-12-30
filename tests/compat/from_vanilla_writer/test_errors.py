@@ -114,8 +114,8 @@ def test_out_of_order_writes(tmp_path: Path) -> None:
         writer.write_kv_data_to_file()
 
     # Failed writes must leave the unpadded metadata-only file readable.
-    with GGUFFile.load(path) as model:
+    with GGUFFile.load(path) as gguf:
         assert_metadata(
-            model.metadata, {'general.architecture': 'llama', 'text': 'hello'}
+            gguf.metadata, {'general.architecture': 'llama', 'text': 'hello'}
         )
-        assert model.orig_headers_size == model.orig_file_size
+        assert gguf.orig_headers_size == gguf.orig_file_size

@@ -61,10 +61,10 @@ def check_written_metadata(
     """Also check the architecture field added by GGUFWriter.__init__."""
     write_gguf(writer)
     assert writer.path is not None
-    with GGUFFile.load(writer.path) as model:
-        assert not model.tensors
+    with GGUFFile.load(writer.path) as gguf:
+        assert not gguf.tensors
         assert_metadata(
-            model.metadata, {'general.architecture': writer.arch, **expected}
+            gguf.metadata, {'general.architecture': writer.arch, **expected}
         )
 
 

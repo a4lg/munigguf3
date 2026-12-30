@@ -46,10 +46,10 @@ def test_empty_file(tmp_path: Path) -> None:
 def test_mixed_tensors(
     tmp_path: Path, output: str, alignment: int | None, offsets: list[int]
 ) -> None:
-    model = GGUFFile()
-    model.metadata['general.architecture'] = GGUFMetadataValue('llama')
+    gguf = GGUFFile()
+    gguf.metadata['general.architecture'] = GGUFMetadataValue('llama')
     if alignment is not None:
-        model.metadata['general.alignment'] = GGUFMetadataValue(np.uint32(alignment))
+        gguf.metadata['general.alignment'] = GGUFMetadataValue(np.uint32(alignment))
 
     # The payloads occupy 36, 18 and 12 bytes before padding.
     bias = np.arange(9, dtype='<f4')
@@ -59,25 +59,25 @@ def test_mixed_tensors(
     def write_indices(writer: BinaryIO) -> None:
         writer.write(indices.tobytes())
 
-    model.tensors['output.bias'] = NumPyBackedGGUFTensor(
+    gguf.tensors['output.bias'] = NumPyBackedGGUFTensor(
         GGUFTensorInfo(GGMLQuantizationType.F32, shape=[9]), bias
     )
-    model.tensors['token_embd.weight'] = BytesBackedGGUFTensor(
+    gguf.tensors['token_embd.weight'] = BytesBackedGGUFTensor(
         GGUFTensorInfo(GGMLQuantizationType.Q4_0, shape=[1, 32]), packed
     )
-    model.tensors['indices'] = CallbackBasedGGUFTensor(
+    gguf.tensors['indices'] = CallbackBasedGGUFTensor(
         write_indices, GGUFTensorInfo(GGMLQuantizationType.I8, shape=[2, 2, 3])
     )
     path = tmp_path / 'mixed.gguf'
     if output == 'path':
-        model.save(path)
+        gguf.save(path)
     elif output == 'file':
         with path.open('wb') as stream:
-            model.save(stream)
+            gguf.save(stream)
     else:
         # GGUFReader needs a file to memory-map.
         buffer = io.BytesIO()
-        model.save(buffer)
+        gguf.save(buffer)
         path.write_bytes(buffer.getvalue())
 
     reader = GGUFReader(path)
@@ -92,7 +92,7 @@ def test_mixed_tensors(
     assert reader.alignment == (alignment or GGUF_DEFAULT_ALIGNMENT)
     assert reader.data_offset % reader.alignment == 0
 
-    assert [tensor.name for tensor in reader.tensors] == list(model.tensors)
+    assert [tensor.name for tensor in reader.tensors] == list(gguf.tensors)
     boundaries = [tensor.data_offset for tensor in reader.tensors]
     boundaries.append(path.stat().st_size)
     assert [pos - reader.data_offset for pos in boundaries] == offsets

@@ -2,8 +2,8 @@
 
 from pathlib import Path
 
-import gguf
 import numpy as np
+from gguf import GGMLQuantizationType, GGUFReader, GGUFWriter, dequantize, quantize
 
 from munigguf3 import GGUFLoader, GGUFMetadataValue
 
@@ -16,7 +16,7 @@ def test_patch_and_graft(tmp_path: Path) -> None:
     result = tmp_path / 'patched.gguf'
 
     bias = np.array([-1.5, 2.25], dtype=np.float32)
-    base = gguf.GGUFWriter(base_path, arch='llama')
+    base = GGUFWriter(base_path, arch='llama')
     base.add_name('Original')
     base.add_description('Obsolete')
     base.add_token_list(['hello', 'عَالَم'])  # ar: "world"
@@ -27,20 +27,20 @@ def test_patch_and_graft(tmp_path: Path) -> None:
     # integers exactly with a scale of 1.
     weights = np.arange(-32, 32, dtype=np.float32).reshape(2, 32)
     weights[:, 0] = [-127, 127]
-    qtype = gguf.GGMLQuantizationType.Q8_0
-    packed = gguf.quantize(weights, qtype)
-    donor = gguf.GGUFWriter(donor_path, arch='llama')
+    qtype = GGMLQuantizationType.Q8_0
+    packed = quantize(weights, qtype)
+    donor = GGUFWriter(donor_path, arch='llama')
     donor.add_tensor('token_embd.weight', packed, raw_dtype=qtype)
     write_gguf(donor)
 
-    with GGUFLoader.load(base_path) as model, GGUFLoader.load(donor_path) as source:
-        model.metadata['general.name'].value = 'パッチ済みモデル'  # ja: "Patched Model"
-        del model.metadata['general.description']
-        model.metadata['general.alignment'] = GGUFMetadataValue(np.uint32(128))
-        model.tensors['output.weight'] = source.tensors['token_embd.weight']
-        model.save(result)
+    with GGUFLoader.load(base_path) as gguf, GGUFLoader.load(donor_path) as source:
+        gguf.metadata['general.name'].value = 'パッチ済みモデル'  # ja: "Patched Model"
+        del gguf.metadata['general.description']
+        gguf.metadata['general.alignment'] = GGUFMetadataValue(np.uint32(128))
+        gguf.tensors['output.weight'] = source.tensors['token_embd.weight']
+        gguf.save(result)
 
-    reader = gguf.GGUFReader(result)
+    reader = GGUFReader(result)
     assert reader.fields['general.name'].contents() == 'パッチ済みモデル'
     assert 'general.description' not in reader.fields
     assert reader.fields['tokenizer.ggml.tokens'].contents() == ['hello', 'عَالَم']
@@ -53,5 +53,5 @@ def test_patch_and_graft(tmp_path: Path) -> None:
     assert grafted.data_offset == reader.data_offset + 128
     assert grafted.tensor_type == qtype
     np.testing.assert_array_equal(grafted.data, packed, strict=True)
-    restored = gguf.dequantize(grafted.data, grafted.tensor_type)
+    restored = dequantize(grafted.data, grafted.tensor_type)
     np.testing.assert_array_equal(restored, weights, strict=True)

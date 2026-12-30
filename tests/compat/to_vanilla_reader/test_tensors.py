@@ -38,13 +38,13 @@ NUMERIC_DTYPES = {
     'qtype', [*NUMERIC_DTYPES, *RAW_QUANT_TYPES], ids=lambda q: q.name
 )
 def test_tensor_encoding(tmp_path: Path, qtype: VanillaType) -> None:
-    model = GGUFFile()
+    gguf = GGUFFile()
     tensor_type = GGMLQuantizationType[qtype.name]
     block_size, block_bytes = GGML_QUANT_SIZES[qtype]
     if qtype in NUMERIC_DTYPES:
         shape = [2, 3, 4, 5]
         data = np.arange(-60, 60, dtype=NUMERIC_DTYPES[qtype]).reshape(shape)
-        model.tensors['weight'] = NumPyBackedGGUFTensor(
+        gguf.tensors['weight'] = NumPyBackedGGUFTensor(
             GGUFTensorInfo(tensor_type, shape=shape), data
         )
     else:
@@ -52,11 +52,11 @@ def test_tensor_encoding(tmp_path: Path, qtype: VanillaType) -> None:
         # tensors as bytes, with the last dimension measured in bytes.
         shape = [2, 3 * block_size]
         data = np.arange(6 * block_bytes, dtype=np.uint8).reshape(2, 3 * block_bytes)
-        model.tensors['weight'] = BytesBackedGGUFTensor(
+        gguf.tensors['weight'] = BytesBackedGGUFTensor(
             GGUFTensorInfo(tensor_type, shape=shape), data.tobytes()
         )
     path = tmp_path / 'tensor.gguf'
-    model.save(path)
+    gguf.save(path)
 
     reader = GGUFReader(path)
     version = reader.get_field('general.quantization_version')
