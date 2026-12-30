@@ -983,9 +983,7 @@ class GGUFMetadataValue:
                     )
                 value._val = buffer.getvalue()
             elif value._tag == GGUFMetadataValueType.STRING:
-                value._val = [
-                    GGUFString.deserialize(reader) for _ in range(value._len)
-                ]
+                value._val = [GGUFString.deserialize(reader) for _ in range(value._len)]
             else:
                 nptype = GGUF_VALUE_INFO_MAP_FIXED[value._tag]
                 data = Data.read_exact(reader, value._len * nptype.size)
