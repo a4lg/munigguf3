@@ -1,4 +1,4 @@
-"""Check how GGUFMetadataValue stores constructor and setter inputs."""
+"""Check when GGUFMetadataValue copies or retains constructor and setter inputs."""
 
 import struct
 from collections.abc import Callable
@@ -106,3 +106,40 @@ def test_string_list_is_copied(items: tuple[str, ...], use_setter: bool) -> None
     assert meta.value is not source
     assert meta.value == list(items)
     assert meta.length == len(items)
+
+
+@pytest.mark.parametrize('dtype', NUMPY_TYPES)
+@pytest.mark.parametrize('size', [0, 2], ids=['empty', 'nonempty'])
+def test_numpy_array_is_retained_without_clone(
+    dtype: type[np.generic], size: int
+) -> None:
+    source = np.zeros(size, dtype=dtype)
+    meta = GGUFMetadataValue(source, clone=False)
+    assert meta.value is source
+
+    source.fill(1)
+    np.testing.assert_array_equal(meta.value, np.ones(size, dtype=dtype), strict=True)
+
+
+def test_numpy_view_is_retained_without_clone() -> None:
+    base = np.array([1, 2, 3], dtype='>i2')
+    source = base[::2]
+    source.flags.writeable = False
+    meta = GGUFMetadataValue(source, clone=False)
+    assert meta.value is source
+    assert np.shares_memory(meta.value, base)
+
+    base[2] = 4
+    np.testing.assert_array_equal(
+        meta.value, np.array([1, 4], dtype='>i2'), strict=True
+    )
+
+
+@pytest.mark.parametrize('items', [(), ('ABC', 'あ')], ids=['empty', 'nonempty'])
+def test_string_list_is_retained_without_clone(items: tuple[str, ...]) -> None:
+    source = list(items)
+    meta = GGUFMetadataValue(source, clone=False)
+    assert meta.value is source
+
+    source.append('new')
+    assert meta.value == [*items, 'new']
