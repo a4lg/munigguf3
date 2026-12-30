@@ -129,6 +129,7 @@ def main() -> None:
         args.filename,
         load_shards=args.load_shards,
         actualize_tensors=False,
+        metadata=munigguf3.GGUFPreservedMetadata.Minimal,
         quant_method=quant_method,
     ) as gguf:
         if args.sort_names:
