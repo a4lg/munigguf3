@@ -1563,7 +1563,7 @@ class GGUFFile[Q: GGMLQuantizationTypeBase = GGMLQuantizationType]:
     backed_io: BinaryIO | None
     tensor_actualized: bool
     __scoped: bool
-    """Whether this object should be handled as scoped (valid within `with` block)."""
+    """Whether this object should be handled as scoped (valid within a `with` block)."""
 
     """
     GGUF File Structure and Offsets
