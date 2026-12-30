@@ -64,6 +64,10 @@ def format_large_number(n: int) -> str:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(
+        description='Display GGUF tensor information in a tabular format.',
+    )
+
     TARGETS = {
         'llama.cpp': munigguf3.GGMLQuantizationType,
         'ik_llama.cpp': munigguf3.forks.ik_llama.IkLlamaQuantizationType,
@@ -103,9 +107,6 @@ def main() -> None:
                 )
         return l
 
-    parser = argparse.ArgumentParser(
-        description='Display GGUF tensor information in a tabular format.',
-    )
     parser.add_argument(
         '--target',
         help=f'set target for the GGUF file (one of: {", ".join(TARGETS)})',

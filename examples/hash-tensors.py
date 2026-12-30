@@ -92,6 +92,10 @@ class BinaryIOWithHasher(MockBinaryIO):
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(
+        description='Create verification hashes (per-tensor and global), providing functionality roughly equivalent to `llama-gguf-hash`.',
+    )
+
     TARGETS = {
         'llama.cpp': munigguf3.GGMLQuantizationType,
         'ik_llama.cpp': munigguf3.forks.ik_llama.IkLlamaQuantizationType,
@@ -135,9 +139,6 @@ def main() -> None:
             )
         return x
 
-    parser = argparse.ArgumentParser(
-        description='Create verification hashes (per-tensor and global), providing functionality roughly equivalent to `llama-gguf-hash`.',
-    )
     parser.add_argument(
         '--target',
         help=f'set target for the GGUF file (one of: {", ".join(TARGETS)})',

@@ -25,13 +25,17 @@ import munigguf3
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(
+        description='Dump tensor types to create a quantization recipe, compatible with llama-quantize --tensor-type-file.',
+    )
+
     TARGETS = {
         'llama.cpp': munigguf3.GGMLQuantizationType,
         'ik_llama.cpp': munigguf3.forks.ik_llama.IkLlamaQuantizationType,
         'rocmfpx': munigguf3.forks.rocmfpx.ROCmFPXQuantizationType,
         'bonsai': munigguf3.forks.bonsai.PrismMLQuantizationType,
     }
-    SORTING_METHODS: dict[str, Callable[[Iterable[str]], list[str]]] = {
+    SORTING_METHODS: dict[str, Callable[[Iterable[str]], Iterable[str]]] = {
         'dictionary': lambda x: sorted(x),
     }
     SORT_BY_DEFAULT = False
@@ -61,9 +65,6 @@ def main() -> None:
             )
         return x
 
-    parser = argparse.ArgumentParser(
-        description='Dump tensor types to create a quantization recipe, compatible with llama-quantize --tensor-type-file.',
-    )
     parser.add_argument(
         '--target',
         help=f'set target for the GGUF file (one of: {", ".join(TARGETS)})',
