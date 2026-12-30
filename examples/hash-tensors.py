@@ -173,7 +173,7 @@ def main() -> None:
     parser.add_argument(
         'filenames',
         metavar='FILENAME',
-        nargs='*',
+        nargs='+',
         help='input GGUF file(s)',
         type=pathlib.Path,
     )
