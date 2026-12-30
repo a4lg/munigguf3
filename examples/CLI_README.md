@@ -206,7 +206,7 @@ quantization types of Unsloth's UD-Q4_K_XL).
 ```sh
 llama-quantize \
     --imatrix imatrix.gguf \
-    --tensor-type-file recipe-unsloth-UD-Q4_K_XL.txt
+    --tensor-type-file recipe-unsloth-UD-Q4_K_XL.txt \
     Muse-Glimmer-1.5-30B-finetune-BF16.gguf \
     Muse-Glimmer-1.5-30B-finetune-UD-Q4_K_XL.gguf \
     Q4_K_M
