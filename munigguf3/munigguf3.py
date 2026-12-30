@@ -653,21 +653,21 @@ class GGUFMetadataValue:
     """
     Encoding:
 
-    Metadata Value Type   | major tag | minor tag          | length                        | type of the value
-    --------------------- | --------- | ------------------ | ----------------------------- | --------------------------------
-    Scalar                | `__tag`   | N/A                | N/A                           | `np.DATA | str`
-    Array (1D)            | `ARRAY`   | `__tag != ARRAY`   | `__len`                       | `NPVector[np.DATA] | list[str]`
-    Array (2D+) - complex | `ARRAY`   | `__tag == ARRAY`   | `__len` (outermost dimension) | `bytes`
+    Metadata Value Type   | major tag | minor tag         | length                       | type of the value
+    --------------------- | --------- | ----------------- | ---------------------------- | --------------------------------
+    Scalar                | `_tag`    | N/A               | N/A                          | `np.DATA | str`
+    Array (1D)            | `ARRAY`   | `_tag != ARRAY`   | `_len`                       | `NPVector[np.DATA] | list[str]`
+    Array (2D+) - complex | `ARRAY`   | `_tag == ARRAY`   | `_len` (outermost dimension) | `bytes`
 
-    An array is encoded using `__len >= 0`
-    while a scalar value is encoded using `__len == -1`.
+    An array is encoded using `_len >= 0`
+    while a scalar value is encoded using `_len == -1`.
 
-    Note that `__len` on an 1D array is NOT trusted
+    Note that `_len` on an 1D array is NOT trusted
     (the correct length is (re)computed on serialization).
     """
-    __tag: GGUFMetadataValueType
-    __len: int
-    __val: MetadataValueType
+    _tag: GGUFMetadataValueType
+    _len: int
+    _val: MetadataValueType
 
     def __init__(self, value: Any | None = None) -> None:
         """
@@ -678,26 +678,26 @@ class GGUFMetadataValue:
         if value is None:
             value = ''
         if isinstance(value, str):
-            self.__tag = GGUFMetadataValueType.STRING
-            self.__len = -1
-            self.__val = value
+            self._tag = GGUFMetadataValueType.STRING
+            self._len = -1
+            self._val = value
         elif isinstance(value, list):
             if not all(isinstance(s, str) for s in value):
                 raise TypeError('if `value` is a list, it must be list[str]')
-            self.__tag = GGUFMetadataValueType.STRING
-            self.__len = Data.checked_len(value)
-            self.__val = list(value)
+            self._tag = GGUFMetadataValueType.STRING
+            self._len = Data.checked_len(value)
+            self._val = list(value)
         elif isinstance(value, np.generic):
-            self.__tag = Data.get_metadata_tag_from_numpy(value.dtype)
-            self.__len = -1
-            self.__val = cast(MetadataValueType, value)  # checked when setting __tag
+            self._tag = Data.get_metadata_tag_from_numpy(value.dtype)
+            self._len = -1
+            self._val = cast(MetadataValueType, value)  # checked when setting _tag
         elif isinstance(value, np.ndarray):
             if len(value.shape) != 1:
                 # 0-D arrays (effective scalars) are not valid
                 raise TypeError('non-1D arrays are not supported for metadata values')
-            self.__tag = Data.get_metadata_tag_from_numpy(value.dtype)
-            self.__len = Data.check_len(value.shape[0])
-            self.__val = value
+            self._tag = Data.get_metadata_tag_from_numpy(value.dtype)
+            self._len = Data.check_len(value.shape[0])
+            self._val = value
         else:
             """
             Note for users:
@@ -716,9 +716,9 @@ class GGUFMetadataValue:
         from raw data and length (the outermost dimension).
         """
         value = GGUFMetadataValue()
-        value.__tag = GGUFMetadataValueType.ARRAY
-        value.__len = Data.check_len(length)
-        value.__val = raw_data
+        value._tag = GGUFMetadataValueType.ARRAY
+        value._len = Data.check_len(length)
+        value._val = raw_data
         return value
 
     @classmethod
@@ -735,15 +735,15 @@ class GGUFMetadataValue:
 
     @property
     def tag(self) -> GGUFMetadataValueType:
-        return self.__tag
+        return self._tag
 
     @property
     def is_array(self) -> bool:
-        return self.__len >= 0
+        return self._len >= 0
 
     @property
     def is_complex(self) -> bool:
-        return isinstance(self.__val, bytes)
+        return isinstance(self._val, bytes)
 
     @property
     def typetag(self) -> tuple[bool, GGUFMetadataValueType] | None:
@@ -761,9 +761,9 @@ class GGUFMetadataValue:
         if self.is_complex:
             return 'COMPLEX'
         elif self.is_array:
-            return f'{self.__tag.name}[{self.__len}]'
+            return f'{self._tag.name}[{self._len}]'
         else:
-            return f'{self.__tag.name}'
+            return f'{self._tag.name}'
 
     @property
     def raw_length(self) -> int | None:
@@ -772,7 +772,7 @@ class GGUFMetadataValue:
 
         Returns `None` on scalars.
         """
-        return None if not self.is_array else self.__len
+        return None if not self.is_array else self._len
 
     @property
     def length(self) -> int | None:
@@ -794,7 +794,7 @@ class GGUFMetadataValue:
             raise TypeError(
                 'this operation is only valid for complex types (i.e. 2D+ arrays)'
             )
-        self.__len = Data.check_len(size)
+        self._len = Data.check_len(size)
 
     @property
     def value_as_u32ish(self) -> int:
@@ -811,11 +811,11 @@ class GGUFMetadataValue:
         if self.is_complex:
             raise TypeError('invalid operation for complex type')
         elif self.is_array:
-            if self.__len == 0:
+            if self._len == 0:
                 raise TypeError('cannot load from an empty array')
-            npvalue = cast(NPVector[np.generic], self.__val)[0]
+            npvalue = cast(NPVector[np.generic], self._val)[0]
         else:
-            npvalue = cast(np.generic, self.__val)
+            npvalue = cast(np.generic, self._val)
         value = npvalue.item()
         if not isinstance(value, int):
             raise TypeError('not an integer type or an array thereof')
@@ -836,64 +836,64 @@ class GGUFMetadataValue:
 
     @property
     def value(self) -> Any:
-        return self.__val
+        return self._val
 
     @value.setter
     def value(self, value: Any) -> None:
         # `GGUFMetadataValue` does not allow updating the value type,
         # making the `value` setter type-safe.
         ok: bool = False
-        newlen: int = self.__len
+        newlen: int = self._len
         if self.is_array:
             # Array
-            if self.__tag == GGUFMetadataValueType.ARRAY:
+            if self._tag == GGUFMetadataValueType.ARRAY:
                 ok = isinstance(value, bytes)
                 # WARNING: it does not check whether the contents of the data are valid.
                 # nlen = ...  (cannot infer)
-            elif self.__tag == GGUFMetadataValueType.STRING:
+            elif self._tag == GGUFMetadataValueType.STRING:
                 if isinstance(value, list):
                     ok = all(isinstance(s, str) for s in value)
                     newlen = Data.checked_len(value)
                     value = list(value)
             elif isinstance(value, np.ndarray):
-                dtype = GGUF_VALUE_INFO_MAP_FIXED[self.__tag].dtype
+                dtype = GGUF_VALUE_INFO_MAP_FIXED[self._tag].dtype
                 ok = np.isdtype(value.dtype, dtype) and len(value.shape) == 1
                 if ok:
                     newlen = Data.check_len(value.shape[0])
         else:
-            if self.__tag == GGUFMetadataValueType.STRING:
+            if self._tag == GGUFMetadataValueType.STRING:
                 ok = isinstance(value, str)
             elif isinstance(value, np.generic):
-                dtype = GGUF_VALUE_INFO_MAP_FIXED[self.__tag].dtype
+                dtype = GGUF_VALUE_INFO_MAP_FIXED[self._tag].dtype
                 ok = np.isdtype(value.dtype, dtype)
         if not ok:
             raise TypeError('cannot change the metadata type')
-        self.__val = value
-        self.__len = newlen
+        self._val = value
+        self._len = newlen
 
     def serialize(self, writer: BinaryIO) -> None:
         if self.is_array:
             Data.write_u32(GGUFMetadataValueType.ARRAY, writer)
-            Data.write_u32(self.__tag, writer)
-            if self.__tag == GGUFMetadataValueType.ARRAY:
+            Data.write_u32(self._tag, writer)
+            if self._tag == GGUFMetadataValueType.ARRAY:
                 # Complex
-                Data.write_u64(self.__len, writer)
-                writer.write(cast(bytes, self.__val))
-            elif self.__tag == GGUFMetadataValueType.STRING:
-                values = cast(list[str], self.__val)
+                Data.write_u64(self._len, writer)
+                writer.write(cast(bytes, self._val))
+            elif self._tag == GGUFMetadataValueType.STRING:
+                values = cast(list[str], self._val)
                 Data.write_u64(len(values), writer)
                 for s in values:
                     GGUFString.serialize(s, writer)
             else:
-                vector = cast(np.ndarray, self.__val)
+                vector = cast(np.ndarray, self._val)
                 Data.write_u64(vector.shape[0], writer)
                 writer.write(Data.numpy_value_as_le(vector).tobytes())
         else:
-            Data.write_u32(self.__tag, writer)
-            if self.__tag == GGUFMetadataValueType.STRING:
-                GGUFString.serialize(cast(str, self.__val), writer)
+            Data.write_u32(self._tag, writer)
+            if self._tag == GGUFMetadataValueType.STRING:
+                GGUFString.serialize(cast(str, self._val), writer)
             else:
-                scalar = cast(np.generic, self.__val)
+                scalar = cast(np.generic, self._val)
                 writer.write(Data.numpy_value_as_le(scalar).tobytes())
 
     @staticmethod
@@ -966,44 +966,44 @@ class GGUFMetadataValue:
     ) -> GGUFMetadataValue:
         """Deserializes `gguf_metadata_kv_t` except the key."""
         value = GGUFMetadataValue()
-        value.__tag = Data.read_metadata_vtype(reader)
-        if expected_type is not None and value.__tag != expected_type:
+        value._tag = Data.read_metadata_vtype(reader)
+        if expected_type is not None and value._tag != expected_type:
             raise TypeError('metadata has an invalid type')
-        if value.__tag == GGUFMetadataValueType.ARRAY:
-            value.__tag = Data.read_metadata_vtype(reader)
-            value.__len = Data.read_u64(reader)
-            if value.__tag == GGUFMetadataValueType.ARRAY:
+        if value._tag == GGUFMetadataValueType.ARRAY:
+            value._tag = Data.read_metadata_vtype(reader)
+            value._len = Data.read_u64(reader)
+            if value._tag == GGUFMetadataValueType.ARRAY:
                 # Complex type (may be jagged or heterogeneous):
                 # Keep 2nd-level (and below) values as raw bytes.
                 # Note that no UTF-8 / Boolean validity checks are performed.
                 buffer = io.BytesIO()
-                for _ in range(value.__len):
+                for _ in range(value._len):
                     cls.read_value_bytes_and_copy(
                         GGUFMetadataValueType.ARRAY, reader, buffer
                     )
-                value.__val = buffer.getvalue()
-            elif value.__tag == GGUFMetadataValueType.STRING:
-                value.__val = [
-                    GGUFString.deserialize(reader) for _ in range(value.__len)
+                value._val = buffer.getvalue()
+            elif value._tag == GGUFMetadataValueType.STRING:
+                value._val = [
+                    GGUFString.deserialize(reader) for _ in range(value._len)
                 ]
             else:
-                nptype = GGUF_VALUE_INFO_MAP_FIXED[value.__tag]
-                data = Data.read_exact(reader, value.__len * nptype.size)
-                if value.__tag == GGUFMetadataValueType.BOOL and any(
+                nptype = GGUF_VALUE_INFO_MAP_FIXED[value._tag]
+                data = Data.read_exact(reader, value._len * nptype.size)
+                if value._tag == GGUFMetadataValueType.BOOL and any(
                     x > 1 for x in data
                 ):
                     raise ValueError('boolean array metadata contains an invalid value')
-                value.__val = np.frombuffer(data, nptype.dformat)
+                value._val = np.frombuffer(data, nptype.dformat)
         else:
-            value.__len = -1
-            if value.__tag == GGUFMetadataValueType.STRING:
-                value.__val = GGUFString.deserialize(reader)
+            value._len = -1
+            if value._tag == GGUFMetadataValueType.STRING:
+                value._val = GGUFString.deserialize(reader)
             else:
-                nptype = GGUF_VALUE_INFO_MAP_FIXED[value.__tag]
+                nptype = GGUF_VALUE_INFO_MAP_FIXED[value._tag]
                 data = Data.read_exact(reader, nptype.size)
-                if value.__tag == GGUFMetadataValueType.BOOL and data[0] > 1:
+                if value._tag == GGUFMetadataValueType.BOOL and data[0] > 1:
                     raise ValueError('boolean metadata has invalid value')
-                value.__val = np.frombuffer(data, nptype.dformat)[0]
+                value._val = np.frombuffer(data, nptype.dformat)[0]
         return value
 
     @classmethod
