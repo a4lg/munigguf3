@@ -86,7 +86,7 @@ Then, you can use your new quantization type (e.g. `NewQuantType`):
 
 1.  As a type hint  
     (e.g. `new_gguf_from_scratch = GGUFFile[NewQuantType]()`)
-2.  Or as `quant_method` parameter  
+2.  Or as the `quant_method` parameter  
     (e.g. `gguf = GGUFLoader.load('model.gguf', quant_method=NewQuantType)`)
 
 
