@@ -287,7 +287,7 @@ TESTCASES = [
         # UINT32(ARRAY) + UINT32(TYPE:UINT16) + UINT64(3) + data...
         b'\x09\x00\x00\x00\x02\x00\x00\x00\x03\x00\x00\x00\x00\x00\x00\x00'
         + b'\x01\x00\x02\x00\x03\x00',
-        np.array([1, 2, 3], dtype=np.uint16),
+        np.array([1, 2, 3], dtype='>u2'),
         'UINT16[3]',
         3,
         id='ARRAY_UINT16',
