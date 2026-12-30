@@ -1544,6 +1544,20 @@ class GGUFFile[Q: GGMLQuantizationTypeBase = GGMLQuantizationType]:
     orig_header_and_metadata_size: int  # Fixed-size header + metadata
     orig_headers_size: int  # Fixed-size header + metadata + tensor_infos
     orig_file_has_unused_data: bool
+    """
+    Whether the GGUF file contains unused gaps (holes) within or after the
+    tensor data that are at least the size of the file's alignment.
+
+    This is a signal for either:
+
+    1.  GGUF file loaded with an incorrect quantization method,
+    2.  corrupted GGUF file, or
+    3.  maliciously crafted GGUF file.
+
+    Beware that `False` does not guarantee that this GGUF file is safe.
+    Still, `True` means something is clearly wrong and should be handled
+    as a soft error.
+    """
     shard_id: int
     headers: GGUFHeaders[Q]
     backed_io: BinaryIO | None
