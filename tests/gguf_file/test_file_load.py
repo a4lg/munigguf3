@@ -6,9 +6,24 @@ import pathlib
 
 import pytest
 
-from munigguf3 import GGUFFile
+from munigguf3 import GGUFFile, GGUFFileLoader
 
 from .test_header_minimal import make_minimal_gguf
+
+
+def test_minimal_load_invalid_multi_file() -> None:
+    # GGUFFile (indirect)
+    with pytest.raises(
+        ValueError,
+        match='^`load_shards` must be False as this is the single GGUF file loader$',
+    ):
+        _ = GGUFFile.load(make_minimal_gguf(), load_shards=True)
+    # GGUFFileLoader (direct)
+    with pytest.raises(
+        ValueError,
+        match='^`load_shards` must be False as this is the single GGUF file loader$',
+    ):
+        _ = GGUFFileLoader.load(make_minimal_gguf(), load_shards=True)
 
 
 def test_minimal_load_types(tmp_path: pathlib.Path) -> None:
