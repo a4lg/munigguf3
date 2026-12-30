@@ -1418,6 +1418,7 @@ class GGUFFileLoader:
         file: BinaryIO | StrPath | tuple[BinaryIO, StrPath],
         *,
         actualize_tensors: bool = True,
+        load_shards: bool = False,
         metadata: GGUFPreservedMetadata = GGUFPreservedMetadata.Full,
         shard_id: int = 1,
         quant_version: int | None = None,
@@ -1431,6 +1432,7 @@ class GGUFFileLoader:
         file: BinaryIO | StrPath | tuple[BinaryIO, StrPath],
         *,
         actualize_tensors: bool = True,
+        load_shards: bool = False,
         metadata: GGUFPreservedMetadata = GGUFPreservedMetadata.Full,
         shard_id: int = 1,
         quant_version: int | None = None,
@@ -1443,6 +1445,7 @@ class GGUFFileLoader:
         file: BinaryIO | StrPath | tuple[BinaryIO, StrPath],
         *,
         actualize_tensors: bool = True,
+        load_shards: bool = False,
         metadata: GGUFPreservedMetadata = GGUFPreservedMetadata.Full,
         shard_id: int = 1,
         quant_version: int | None = None,
@@ -1452,6 +1455,10 @@ class GGUFFileLoader:
         Loads a "file" into a `GGUFFile` object corresponding to a
         complete GGUF file (by default).
         """
+        if load_shards:
+            raise ValueError(
+                '`load_shards` must be False as this is the single GGUF file loader'
+            )
         with cls() as loader:
             return loader._load(
                 file,
@@ -1845,6 +1852,7 @@ class GGUFFile[Q: GGMLQuantizationTypeBase = GGMLQuantizationType]:
         file: BinaryIO | StrPath | tuple[BinaryIO, StrPath],
         *,
         actualize_tensors: bool = True,
+        load_shards: bool = False,
         metadata: GGUFPreservedMetadata = GGUFPreservedMetadata.Full,
         shard_id: int = 1,
         quant_version: int | None = None,
@@ -1859,6 +1867,7 @@ class GGUFFile[Q: GGMLQuantizationTypeBase = GGMLQuantizationType]:
         file: BinaryIO | StrPath | tuple[BinaryIO, StrPath],
         *,
         actualize_tensors: bool = True,
+        load_shards: bool = False,
         metadata: GGUFPreservedMetadata = GGUFPreservedMetadata.Full,
         shard_id: int = 1,
         quant_version: int | None = None,
@@ -1872,6 +1881,7 @@ class GGUFFile[Q: GGMLQuantizationTypeBase = GGMLQuantizationType]:
         file: BinaryIO | StrPath | tuple[BinaryIO, StrPath],
         *,
         actualize_tensors: bool = True,
+        load_shards: bool = False,
         metadata: GGUFPreservedMetadata = GGUFPreservedMetadata.Full,
         shard_id: int = 1,
         quant_version: int | None = None,
@@ -1882,6 +1892,10 @@ class GGUFFile[Q: GGMLQuantizationTypeBase = GGMLQuantizationType]:
         Loads a "file" into a `GGUFFile` object corresponding to a
         complete GGUF file (by default).
         """
+        if load_shards:
+            raise ValueError(
+                '`load_shards` must be False as this is the single GGUF file loader'
+            )
         return loader.load(
             file,
             metadata=metadata,
