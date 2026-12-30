@@ -1,6 +1,6 @@
 [project]
 name = "munigguf3-cli"
-version = "1.0.2.dev0"
+version = "1.0.3.dev0"
 description = "CLI utilities to handle/inspect GGUF files"
 authors = [{ name = "Tsukasa OI", email = "floss_llm@irq.a4lg.com" }]
 license = "MIT"
