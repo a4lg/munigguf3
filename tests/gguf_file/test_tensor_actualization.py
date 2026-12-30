@@ -107,7 +107,7 @@ def test_actualization_tensors_and_metadata() -> None:
         assert info.offset == 0
         assert info.shape == [1]
         assert info.shard_id == 1
-        assert info.tensor_type == GGMLQuantizationType.I8
+        assert info.tensor_type is GGMLQuantizationType.I8
         assert info.num_elements == 1
         assert info.size == 1
 

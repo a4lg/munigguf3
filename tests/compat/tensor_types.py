@@ -10,6 +10,6 @@ from gguf import GGML_QUANT_SIZES, GGMLQuantizationType
 RAW_QUANT_TYPES = [
     qtype
     for qtype, (block_size, block_bytes) in GGML_QUANT_SIZES.items()
-    if (block_size > 1 or qtype == GGMLQuantizationType.BF16)
-    and not (qtype == GGMLQuantizationType.Q8_1 and block_bytes != 36)
+    if (block_size > 1 or qtype is GGMLQuantizationType.BF16)
+    and not (qtype is GGMLQuantizationType.Q8_1 and block_bytes != 36)
 ]

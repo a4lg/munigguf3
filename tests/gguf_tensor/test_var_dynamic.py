@@ -74,7 +74,7 @@ def test_properties(file_offset: int, shard_id: int) -> None:
     OFFSET = 17
     info = GGUFTensorInfo(GGMLQuantizationType.I8, shape=[2, 3], offset=OFFSET)
     tensor = GeneratedTensor(info, file_offset, shard_id)
-    assert tensor.tensor_type == GGMLQuantizationType.I8
+    assert tensor.tensor_type is GGMLQuantizationType.I8
     assert tensor.shape == [2, 3]
     assert tensor.offset == OFFSET
     assert tensor.file_offset == file_offset
@@ -201,7 +201,7 @@ def test_conversion_generated_at_each_serialization() -> None:
         np.array([[1, -2, 3.5], [0, 4, -5]], dtype='<f2'),
     )
     tensor = Float32Tensor(source)
-    assert tensor.tensor_type == GGMLQuantizationType.F32
+    assert tensor.tensor_type is GGMLQuantizationType.F32
     assert tensor.shape == source.shape
     assert tensor.size == 24
     assert source.size == 12
@@ -210,5 +210,5 @@ def test_conversion_generated_at_each_serialization() -> None:
         writer = io.BytesIO()
         tensor.serialize_data(writer)
         assert writer.getvalue() == source.data.astype('<f4').tobytes()
-    assert source.tensor_type == GGMLQuantizationType.F16
+    assert source.tensor_type is GGMLQuantizationType.F16
     assert source.data.dtype == np.dtype('<f2')

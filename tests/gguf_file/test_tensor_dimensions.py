@@ -50,6 +50,6 @@ def test_load_with_too_many_dims(many_dims: bool) -> None:
     g = GGUFFile.load(f)
     ft = io.BytesIO()
     g.tensors['tensor'].serialize_data(ft)
-    assert g.tensors['tensor'].tensor_type == GGMLQuantizationType.I8
+    assert g.tensors['tensor'].tensor_type is GGMLQuantizationType.I8
     assert g.tensors['tensor'].shape == [1] * dims
     assert ft.getvalue() == b'\x05'

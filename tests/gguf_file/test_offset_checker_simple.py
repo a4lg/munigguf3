@@ -60,8 +60,8 @@ def test_load_unaligned(unaligned: bool) -> None:
         # Make sure that both tensors are correctly loaded
         assert 'a' in gguf.tensors
         assert 'b' in gguf.tensors
-        assert gguf.tensors['a'].tensor_type == GGMLQuantizationType.I8
-        assert gguf.tensors['b'].tensor_type == GGMLQuantizationType.I8
+        assert gguf.tensors['a'].tensor_type is GGMLQuantizationType.I8
+        assert gguf.tensors['b'].tensor_type is GGMLQuantizationType.I8
         gguf.tensors['a'].serialize_data(f := io.BytesIO())
         assert f.getvalue() == b'\x01'
         gguf.tensors['b'].serialize_data(f := io.BytesIO())
@@ -148,8 +148,8 @@ def test_load_trailing_warning_1(trailing: bool) -> None:
     # Check other data (even we have a warning, all data must be loaded)
     assert 'a' in gguf.tensors
     assert 'b' in gguf.tensors
-    assert gguf.tensors['a'].tensor_type == GGMLQuantizationType.I8
-    assert gguf.tensors['b'].tensor_type == GGMLQuantizationType.I8
+    assert gguf.tensors['a'].tensor_type is GGMLQuantizationType.I8
+    assert gguf.tensors['b'].tensor_type is GGMLQuantizationType.I8
     gguf.tensors['a'].serialize_data(f := io.BytesIO())
     assert f.getvalue() == b'\x01'
     gguf.tensors['b'].serialize_data(f := io.BytesIO())

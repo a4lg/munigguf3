@@ -51,7 +51,7 @@ def test_patch_and_graft(tmp_path: Path) -> None:
     np.testing.assert_array_equal(original.data, bias, strict=True)
     assert grafted.name == 'output.weight'
     assert grafted.data_offset == reader.data_offset + 128
-    assert grafted.tensor_type == qtype
+    assert grafted.tensor_type is qtype
     np.testing.assert_array_equal(grafted.data, packed, strict=True)
     restored = dequantize(grafted.data, grafted.tensor_type)
     np.testing.assert_array_equal(restored, weights, strict=True)

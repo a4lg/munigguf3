@@ -35,12 +35,12 @@ def test_organize_offsets_update_behavior() -> None:
         assert t.shard_id == 5
         assert t.offset == 0x1234
         assert t.file_offset == 0x5678
-        assert t.tensor_type == GGMLQuantizationType.I8
+        assert t.tensor_type is GGMLQuantizationType.I8
         assert t.shape == [1]
     gguf.organize_tensor_offsets()
     for t in gguf.tensors.values():
         assert t.file_offset == 0x5678
-        assert t.tensor_type == GGMLQuantizationType.I8
+        assert t.tensor_type is GGMLQuantizationType.I8
         assert t.shape == [1]
         # shard_id and offset are updated
         assert t.shard_id == 1
@@ -81,7 +81,7 @@ def test_organize_offsets_on_save(explicit_alignment: bool) -> None:
         assert t.shard_id == 5
         assert t.offset == 0x1234
         assert t.file_offset == 0x5678
-        assert t.tensor_type == GGMLQuantizationType.I8
+        assert t.tensor_type is GGMLQuantizationType.I8
         assert t.shape == [1]
     with PreservedStreamPosition(f := io.BytesIO()):
         gguf.save(f)
@@ -90,7 +90,7 @@ def test_organize_offsets_on_save(explicit_alignment: bool) -> None:
     assert not gguf.orig_file_has_unused_data
     offsets2 = [t.offset for t in gguf.tensors.values()]
     for t in gguf.tensors.values():
-        assert t.tensor_type == GGMLQuantizationType.I8
+        assert t.tensor_type is GGMLQuantizationType.I8
         assert t.shape == [1]
         # shard_id and offset are updated
         assert t.shard_id == 1

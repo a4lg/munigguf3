@@ -85,12 +85,12 @@ def test_load_with_duplicates(dup_metadata: bool, dup_tensor: bool) -> None:
     # Tensors
     ft = io.BytesIO()
     g.tensors['tensor1'].serialize_data(ft)
-    assert g.tensors['tensor1'].tensor_type == GGMLQuantizationType.I8
+    assert g.tensors['tensor1'].tensor_type is GGMLQuantizationType.I8
     assert g.tensors['tensor1'].shape == [1]
     assert ft.getvalue() == b'\x01'
     ft = io.BytesIO()
     g.tensors['tensor2'].serialize_data(ft)
-    assert g.tensors['tensor2'].tensor_type == GGMLQuantizationType.I16
+    assert g.tensors['tensor2'].tensor_type is GGMLQuantizationType.I16
     assert g.tensors['tensor2'].shape == [1]
     assert ft.getvalue() == b'\x02\x03'
 
@@ -126,6 +126,6 @@ def test_load_with_long_tensor_names(long_tensor_name: bool) -> None:
     g = GGUFFile.load(f)
     ft = io.BytesIO()
     g.tensors['tensor'].serialize_data(ft)
-    assert g.tensors['tensor'].tensor_type == GGMLQuantizationType.I8
+    assert g.tensors['tensor'].tensor_type is GGMLQuantizationType.I8
     assert g.tensors['tensor'].shape == [1]
     assert ft.getvalue() == b'\x04'
