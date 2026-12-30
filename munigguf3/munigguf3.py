@@ -854,7 +854,8 @@ class GGUFMetadataValue:
                 if isinstance(value, list):
                     ok = all(isinstance(s, str) for s in value)
                     newlen = Data.checked_len(value)
-                    value = list(value)
+                    if ok:
+                        value = list(value)
             elif isinstance(value, np.ndarray):
                 dtype = GGUF_VALUE_INFO_MAP_FIXED[self._tag].dtype
                 ok = np.isdtype(value.dtype, dtype) and len(value.shape) == 1
