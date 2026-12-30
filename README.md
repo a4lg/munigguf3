@@ -71,7 +71,7 @@ To streamline this process, `DerivedQuantizationTypeBase` and
 `DerivedQuantizationTypeMeta` provide vanilla llama.cpp quantization type
 delegation (i.e. *virtual* subtyping from the default `GGMLQuantizationType`).
 
-Two examples are provided:
+Two categories of examples are provided:
 
 *   The source code of `munigguf3.forks.bonsai`
     for streamlined definition of the quantization type using
