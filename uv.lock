@@ -333,7 +333,7 @@ wheels = [
 
 [[package]]
 name = "munigguf3"
-version = "1.0.3.dev0"
+version = "1.0.3"
 source = { editable = "." }
 dependencies = [
     { name = "numpy" },
@@ -369,7 +369,7 @@ dev = [
 
 [[package]]
 name = "munigguf3-cli"
-version = "1.0.3.dev0"
+version = "1.0.3"
 source = { editable = "examples" }
 dependencies = [
     { name = "munigguf3" },
