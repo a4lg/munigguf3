@@ -90,7 +90,7 @@ def test_invalid_utf8(tmp_path: Path) -> None:
         assert info.skipped_metadata_keys == {'general.architecture', 'strings'}
 
 
-@pytest.mark.parametrize('mode', list(GGUFPreservedMetadata))
+@pytest.mark.parametrize('mode', GGUFPreservedMetadata)
 def test_truncated_metadata(tmp_path: Path, mode: GGUFPreservedMetadata) -> None:
     path = tmp_path / 'truncated.gguf'
     with closing(GGUFWriter(path, arch='llama')) as writer:

@@ -136,7 +136,7 @@ def test_strings_and_inferred_arrays(tmp_path: Path) -> None:
     )
 
 
-@pytest.mark.parametrize('mode', list(GGUFPreservedMetadata))
+@pytest.mark.parametrize('mode', GGUFPreservedMetadata)
 def test_nested_arrays_and_metadata_modes(
     tmp_path: Path, mode: GGUFPreservedMetadata
 ) -> None:
