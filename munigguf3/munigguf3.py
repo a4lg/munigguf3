@@ -669,7 +669,7 @@ class GGUFMetadataValue:
     _len: int
     _val: MetadataValueType
 
-    def __init__(self, value: Any | None = None) -> None:
+    def __init__(self, value: Any | None = None, clone: bool = True) -> None:
         """
         Initializes the GGUF metadata value object.
 
@@ -686,7 +686,7 @@ class GGUFMetadataValue:
                 raise TypeError('if `value` is a list, it must be list[str]')
             self._tag = GGUFMetadataValueType.STRING
             self._len = Data.checked_len(value)
-            self._val = list(value)
+            self._val = list(value) if clone else value
         elif isinstance(value, np.generic):
             self._tag = Data.get_metadata_tag_from_numpy(value.dtype)
             self._len = -1
@@ -697,7 +697,7 @@ class GGUFMetadataValue:
                 raise TypeError('non-1D arrays are not supported for metadata values')
             self._tag = Data.get_metadata_tag_from_numpy(value.dtype)
             self._len = Data.check_len(value.shape[0])
-            self._val = value.copy()
+            self._val = value.copy() if clone else value
         else:
             """
             Note for users:
