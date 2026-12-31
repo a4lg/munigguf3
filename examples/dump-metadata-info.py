@@ -154,57 +154,69 @@ TTY_COLS_HALF = TTY_COLS // 2
 
 
 try:
-    from wcwidth import wcstwidth
+    import wcwidth
 
-    # Fallback only on wcswidth failure (when a negative width is returned)
+    # 2: conservative (CJK), 1: optimistic (normal)
+    AMBIGUOUS_WIDTH = 2
+
     def get_wcswidth(s: str) -> int:
         # Conservative measurements (wider estimate)
-        w = wcstwidth(s, ambiguous_width=2)
-        return len(s) if w < 0 else w
+        return wcwidth.width(
+            s,
+            control_codes='ignore',
+            ambiguous_width=AMBIGUOUS_WIDTH,
+            term_program=True,
+        )
+
+    def clip_for_term(s: str, w: int) -> str:
+        return wcwidth.clip(
+            s,
+            0,
+            w,
+            control_codes='ignore',
+            ambiguous_width=AMBIGUOUS_WIDTH,
+            term_program=True,
+        )
+
 except ImportError:
     # Fallback implementation (assuming all characters have 1-width)
     def get_wcswidth(s: str) -> int:
         return len(s)
 
+    def clip_for_term(s: str, w: int) -> str:
+        return s[:w]
+
 
 def print_value_as_line(gen: Generator[str], trim_inside: bool) -> None:
     # Note that, this isn't the perfect implementation but a best-effort one.
-    # Handling every cases involving Unicode strings are out of the scope and
-    # the author only prevented easy efforts for maximum disruption.
-    w1 = TTY_COLS - 5  # left indent + one right margin
-    w2 = TTY_COLS - 8  # w1 margins + '...'
-    s1 = ''
-    s2 = s1
+    # While rendering on many cases should be *okay*, there are always
+    # exceptions like South Asian scripts.
+    RIGHT_DOTS0 = TTY_COLS - 1  # one right margin
+    RIGHT_DOTS1 = RIGHT_DOTS0 - len('...')  # RIGHT_DOTS0 - margin for '...'
+    last_fit_dots0 = '    '  # four left indent
+    last_fit_dots1 = last_fit_dots0
+    width_before_dots = RIGHT_DOTS1
     trailing_dots = False
     for token in gen:
-        while (l := len(token)) > 0:
-            s = s1
+        str_to_test = last_fit_dots0 + token
+        w = get_wcswidth(str_to_test)
+        if w > RIGHT_DOTS0:
+            trailing_dots = True
             if trim_inside:
-                l = min(l, w1)
-            chunk = token[:l]
-            token = token[l:]
-            slen = len(s2)
-            s += chunk
-            w = get_wcswidth(s)
-            if w <= w2:
-                s2 = s
-            if w > w1:
-                trailing_dots = True
-                if trim_inside:
-                    while len(s) > slen:
-                        s = s[:-1]
-                        if get_wcswidth(s) <= w2:
-                            s1 = s
-                            break
-                else:
-                    s1 = s2
-                break
+                last_fit_dots0 = clip_for_term(str_to_test, RIGHT_DOTS1)
+                width_before_dots = min(RIGHT_DOTS1, get_wcswidth(last_fit_dots0))
             else:
-                s1 = s
-        if trailing_dots:
+                last_fit_dots0 = last_fit_dots1
             break
-    print('    ', end='')
-    print(s1, end=('...\n' if trailing_dots else '\n'))
+        elif w <= RIGHT_DOTS1:
+            last_fit_dots1 = str_to_test
+            width_before_dots = w
+        if w <= RIGHT_DOTS0:
+            last_fit_dots0 = str_to_test
+    if trailing_dots:
+        # Use overpainting for trailing dots.
+        print(' ' * width_before_dots, end='...\r')
+    print(last_fit_dots0)
 
 
 def gen_array_of_str(v: list[str]) -> Generator[str]:
