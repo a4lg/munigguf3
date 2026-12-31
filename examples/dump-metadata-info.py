@@ -191,11 +191,10 @@ def print_value_as_line(gen: Generator[str], trim_inside: bool) -> None:
     # Note that, this isn't the perfect implementation but a best-effort one.
     # While rendering on many cases should be *okay*, there are always
     # exceptions like South Asian scripts.
-    RIGHT_DOTS0 = TTY_COLS - 1  # one right margin
+    RIGHT_DOTS0 = TTY_COLS - 2  # two right margin
     RIGHT_DOTS1 = RIGHT_DOTS0 - len('...')  # RIGHT_DOTS0 - margin for '...'
     last_fit_dots0 = '    '  # four left indent
     last_fit_dots1 = last_fit_dots0
-    width_before_dots = RIGHT_DOTS1
     trailing_dots = False
     for token in gen:
         str_to_test = last_fit_dots0 + token
@@ -204,19 +203,14 @@ def print_value_as_line(gen: Generator[str], trim_inside: bool) -> None:
             trailing_dots = True
             if trim_inside:
                 last_fit_dots0 = clip_for_term(str_to_test, RIGHT_DOTS1)
-                width_before_dots = min(RIGHT_DOTS1, get_wcswidth(last_fit_dots0))
             else:
                 last_fit_dots0 = last_fit_dots1
             break
         elif w <= RIGHT_DOTS1:
             last_fit_dots1 = str_to_test
-            width_before_dots = w
         if w <= RIGHT_DOTS0:
             last_fit_dots0 = str_to_test
-    if trailing_dots:
-        # Use overpainting for trailing dots.
-        print(' ' * width_before_dots, end='...\r')
-    print(last_fit_dots0)
+    print(f'{last_fit_dots0}{"\u200c..." if trailing_dots else ""}')
 
 
 def gen_array_of_str(v: list[str]) -> Generator[str]:
