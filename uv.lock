@@ -333,7 +333,7 @@ wheels = [
 
 [[package]]
 name = "munigguf3"
-version = "1.0.4.dev0"
+version = "1.0.5.dev0"
 source = { editable = "." }
 dependencies = [
     { name = "numpy" },
@@ -369,7 +369,7 @@ dev = [
 
 [[package]]
 name = "munigguf3-cli"
-version = "1.0.4.dev0"
+version = "1.0.5.dev0"
 source = { editable = "examples" }
 dependencies = [
     { name = "munigguf3" },
@@ -384,7 +384,7 @@ requires-dist = [
     { name = "munigguf3", editable = "." },
     { name = "natsort", specifier = ">=8.4.0" },
     { name = "termcolor", specifier = ">=3.4.0" },
-    { name = "wcwidth", specifier = ">=0.8,<1" },
+    { name = "wcwidth", specifier = ">=0.8.0,<1" },
     { name = "xxhash", specifier = ">=4.1.0" },
 ]
 
