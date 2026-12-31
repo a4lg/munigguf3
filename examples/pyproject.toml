@@ -23,7 +23,7 @@ dependencies = [
     "munigguf3~=1.0",
     "natsort>=8.4.0",
     "termcolor>=3.4.0",
-    "wcwidth>=0.9.6",
+    "wcwidth>=0.9.7",
     "xxhash>=4.1.0",
 ]
 
