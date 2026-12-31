@@ -1,6 +1,6 @@
 [project]
 name = "munigguf3"
-version = "1.0.4.dev0"
+version = "1.0.4"
 description = "Small yet Unified, Purpose-built GGUF library"
 authors = [{ name = "Tsukasa OI", email = "floss_llm@irq.a4lg.com" }]
 license = "MIT"
