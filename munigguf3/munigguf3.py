@@ -379,6 +379,20 @@ class GGUFMetadataValueType(IntEnum):
             self != GGUFMetadataValueType.STRING and self != GGUFMetadataValueType.ARRAY
         )
 
+    @lru_cache(maxsize=256)
+    @staticmethod
+    def try_from_numpy(dtype: np.dtype) -> GGUFMetadataValueType | None:
+        for k, v in GGUF_VALUE_INFO_MAP_FIXED.items():
+            if np.isdtype(dtype, v.dtype):
+                return k
+        return None
+
+    @classmethod
+    def from_numpy(cls, dtype: np.dtype) -> GGUFMetadataValueType:
+        if (value := cls.try_from_numpy(dtype)) is None:
+            raise TypeError(f'NumPy type {dtype} is not supported by this library')
+        return value
+
 
 @dataclass
 class GGUFScalarTypeInfo:
@@ -424,14 +438,6 @@ class Data:
                 f'could not read the exact size from the input ({len(data)} != {n})'
             )
         return data
-
-    @lru_cache(maxsize=256)
-    @staticmethod
-    def get_metadata_tag_from_numpy(dtype: np.dtype) -> GGUFMetadataValueType:
-        for k, v in GGUF_VALUE_INFO_MAP_FIXED.items():
-            if np.isdtype(dtype, v.dtype):
-                return k
-        raise TypeError(f'NumPy type {dtype} is not supported by this library')
 
     @classmethod
     def check_len(cls, size: int) -> int:
@@ -688,14 +694,14 @@ class GGUFMetadataValue:
             self._len = Data.checked_len(value)
             self._val = list(value) if clone else value
         elif isinstance(value, np.generic):
-            self._tag = Data.get_metadata_tag_from_numpy(value.dtype)
+            self._tag = GGUFMetadataValueType.from_numpy(value.dtype)
             self._len = -1
             self._val = cast(MetadataValueType, value)  # checked when setting _tag
         elif isinstance(value, np.ndarray):
             if len(value.shape) != 1:
                 # 0-D arrays (effective scalars) are not valid
                 raise TypeError('non-1D arrays are not supported for metadata values')
-            self._tag = Data.get_metadata_tag_from_numpy(value.dtype)
+            self._tag = GGUFMetadataValueType.from_numpy(value.dtype)
             self._len = Data.check_len(value.shape[0])
             self._val = value.copy() if clone else value
         else:

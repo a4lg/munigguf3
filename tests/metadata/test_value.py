@@ -10,7 +10,7 @@ import typing
 import numpy as np
 import pytest
 
-from munigguf3.munigguf3 import Data, GGUFMetadataValue, GGUFMetadataValueType
+from munigguf3.munigguf3 import GGUFMetadataValue, GGUFMetadataValueType
 
 TESTCASES = [
     pytest.param(
@@ -703,17 +703,19 @@ def test_value_tag_from_dtype(
     fmtstr: str, dtype: type[np.generic], expected: GGUFMetadataValueType
 ) -> None:
     # Test string dtype and dtype created from string:
-    # Data.get_metadata_tag_from_numpy() ignores endianness.
+    # GGUFMetadataValueType.from_numpy() ignores endianness.
     for s in [fmtstr, f'<{fmtstr}', f'>{fmtstr}']:
-        assert Data.get_metadata_tag_from_numpy(np.dtype(s)) == expected
-        assert Data.get_metadata_tag_from_numpy(np.array([], dtype=s).dtype) == expected
+        assert GGUFMetadataValueType.try_from_numpy(np.dtype(s)) is expected
+        assert GGUFMetadataValueType.from_numpy(np.dtype(s)) == expected
+        assert GGUFMetadataValueType.from_numpy(np.array([], dtype=s).dtype) == expected
         assert (
-            Data.get_metadata_tag_from_numpy(np.array([], dtype=np.dtype(s)).dtype)
+            GGUFMetadataValueType.from_numpy(np.array([], dtype=np.dtype(s)).dtype)
             == expected
         )
     # Test object dtype (scalar / vector).
-    assert Data.get_metadata_tag_from_numpy(dtype().dtype) == expected
-    assert Data.get_metadata_tag_from_numpy(np.array([], dtype=dtype).dtype) == expected
+    assert GGUFMetadataValueType.try_from_numpy(dtype().dtype) is expected
+    assert GGUFMetadataValueType.from_numpy(dtype().dtype) == expected
+    assert GGUFMetadataValueType.from_numpy(np.array([], dtype=dtype).dtype) == expected
 
 
 @pytest.mark.parametrize(
@@ -727,8 +729,9 @@ def test_value_tag_from_dtype(
     ],
 )
 def test_value_construct_unsupported_numpy_scalar(dstr: str, value: typing.Any) -> None:
-    # Data.get_metadata_tag_from_numpy() must reject NumPy types
+    # GGUFMetadataValueType.from_numpy() must reject NumPy types
     # not in GGUF_VALUE_INFO_MAP_FIXED (indirectly, via scalar path).
+    assert GGUFMetadataValueType.try_from_numpy(value.dtype) is None
     with pytest.raises(
         TypeError,
         match=f'^NumPy type {re.escape(dstr)} is not supported by this library$',
@@ -747,8 +750,9 @@ def test_value_construct_unsupported_numpy_scalar(dstr: str, value: typing.Any) 
     ],
 )
 def test_value_construct_unsupported_numpy_array(dstr: str, value: typing.Any) -> None:
-    # Data.get_metadata_tag_from_numpy() must reject NumPy types
+    # GGUFMetadataValueType.from_numpy() must reject NumPy types
     # not in GGUF_VALUE_INFO_MAP_FIXED (indirectly, via 1D array path).
+    assert GGUFMetadataValueType.try_from_numpy(value.dtype) is None
     with pytest.raises(
         TypeError,
         match=f'^NumPy type {re.escape(dstr)} is not supported by this library$',

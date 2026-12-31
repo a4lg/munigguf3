@@ -11,7 +11,6 @@ from gguf import GGUFWriter
 from numpy.typing import NDArray
 
 from munigguf3.munigguf3 import (
-    Data,
     GGUFFile,
     GGUFMetadataValue,
     GGUFMetadataValueType,
@@ -45,7 +44,7 @@ def assert_metadata(
         tag = (
             GGUFMetadataValueType.STRING
             if isinstance(value, (str, list))
-            else Data.get_metadata_tag_from_numpy(value.dtype)
+            else GGUFMetadataValueType.from_numpy(value.dtype)
         )
         assert field.typetag == (length is not None, tag), key
         assert field.length == length, key
