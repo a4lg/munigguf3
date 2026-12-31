@@ -706,16 +706,16 @@ def test_value_tag_from_dtype(
     # GGUFMetadataValueType.from_numpy() ignores endianness.
     for s in [fmtstr, f'<{fmtstr}', f'>{fmtstr}']:
         assert GGUFMetadataValueType.try_from_numpy(np.dtype(s)) is expected
-        assert GGUFMetadataValueType.from_numpy(np.dtype(s)) == expected
-        assert GGUFMetadataValueType.from_numpy(np.array([], dtype=s).dtype) == expected
+        assert GGUFMetadataValueType.from_numpy(np.dtype(s)) is expected
+        assert GGUFMetadataValueType.from_numpy(np.array([], dtype=s).dtype) is expected
         assert (
             GGUFMetadataValueType.from_numpy(np.array([], dtype=np.dtype(s)).dtype)
-            == expected
+            is expected
         )
     # Test object dtype (scalar / vector).
     assert GGUFMetadataValueType.try_from_numpy(dtype().dtype) is expected
-    assert GGUFMetadataValueType.from_numpy(dtype().dtype) == expected
-    assert GGUFMetadataValueType.from_numpy(np.array([], dtype=dtype).dtype) == expected
+    assert GGUFMetadataValueType.from_numpy(dtype().dtype) is expected
+    assert GGUFMetadataValueType.from_numpy(np.array([], dtype=dtype).dtype) is expected
 
 
 @pytest.mark.parametrize(
