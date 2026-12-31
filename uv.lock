@@ -384,7 +384,7 @@ requires-dist = [
     { name = "munigguf3", editable = "." },
     { name = "natsort", specifier = ">=8.4.0" },
     { name = "termcolor", specifier = ">=3.4.0" },
-    { name = "wcwidth", specifier = ">=0.9.6" },
+    { name = "wcwidth", specifier = ">=0.9.7" },
     { name = "xxhash", specifier = ">=4.1.0" },
 ]
 
