@@ -154,11 +154,12 @@ TTY_COLS_HALF = TTY_COLS // 2
 
 
 try:
-    from wcwidth import wcswidth
+    from wcwidth import wcstwidth
 
     # Fallback only on wcswidth failure (when a negative width is returned)
     def get_wcswidth(s: str) -> int:
-        w = wcswidth(s)
+        # Conservative measurements (wider estimate)
+        w = wcstwidth(s, ambiguous_width=2)
         return len(s) if w < 0 else w
 except ImportError:
     # Fallback implementation (assuming all characters have 1-width)
