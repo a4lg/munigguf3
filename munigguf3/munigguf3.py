@@ -682,17 +682,13 @@ class GGUFMetadataValue:
         Its default value is an empty string.
         """
         if value is None:
-            value = ''
-        if isinstance(value, str):
+            self._tag = GGUFMetadataValueType.STRING
+            self._len = -1
+            self._val = ''
+        elif isinstance(value, str):
             self._tag = GGUFMetadataValueType.STRING
             self._len = -1
             self._val = value
-        elif isinstance(value, list):
-            if not all(isinstance(s, str) for s in value):
-                raise TypeError('if `value` is a list, it must be list[str]')
-            self._tag = GGUFMetadataValueType.STRING
-            self._len = Data.checked_len(value)
-            self._val = list(value) if clone else value
         elif isinstance(value, np.generic):
             self._tag = GGUFMetadataValueType.from_numpy(value.dtype)
             self._len = -1
@@ -704,6 +700,12 @@ class GGUFMetadataValue:
             self._tag = GGUFMetadataValueType.from_numpy(value.dtype)
             self._len = Data.check_len(value.shape[0])
             self._val = value.copy() if clone else value
+        elif isinstance(value, list):
+            if not all(isinstance(s, str) for s in value):
+                raise TypeError('if `value` is a list, it must be list[str]')
+            self._tag = GGUFMetadataValueType.STRING
+            self._len = Data.checked_len(value)
+            self._val = list(value) if clone else value
         else:
             """
             Note for users:
