@@ -41,7 +41,7 @@ from dataclasses import dataclass
 from enum import IntEnum, auto, unique
 from functools import lru_cache, reduce
 from types import TracebackType
-from typing import TYPE_CHECKING, Any, BinaryIO, ClassVar, Self, cast, overload
+from typing import TYPE_CHECKING, Any, BinaryIO, ClassVar, Self, cast, final, overload
 
 import numpy as np
 
@@ -394,6 +394,7 @@ class GGUFMetadataValueType(IntEnum):
         return value
 
 
+@final
 @dataclass
 class GGUFScalarTypeInfo:
     dtype: type[np.generic]
@@ -427,6 +428,7 @@ GGUF_FORMAT_PARSING_KEYS: dict[str, GGUFMetadataValueType] = {
 }
 
 
+@final
 class Data:
     LEN_LIMIT: ClassVar[int] = (1 << 64) - 1
 
@@ -552,6 +554,7 @@ class MockBinaryIO(BinaryIO):
 # fmt: on
 
 
+@final
 class SeekCheckedBinaryIO(MockBinaryIO):
     __orig: BinaryIO
 
