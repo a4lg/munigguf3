@@ -1,5 +1,5 @@
 """
-Tests some tensor sizes given by ROCmFPXQuantizationTypepyte.
+Tests some tensor sizes given by ROCmFPXQuantizationType.
 """
 
 import pytest
