@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: Copyright (C) 2026 Tsukasa OI.
+# SPDX-FileCopyrightText: Copyright (C) 2026, 2027 Tsukasa OI.
 # SPDX-License-Identifier: MIT
 
 """
@@ -659,14 +659,11 @@ class GGUFMetadataValue:
     """
     Encoding:
 
-    Metadata Value Type   | major tag | minor tag         | length                       | type of the value
-    --------------------- | --------- | ----------------- | ---------------------------- | --------------------------------
-    Scalar                | `_tag`    | N/A               | N/A                          | `np.DATA | str`
-    Array (1D)            | `ARRAY`   | `_tag != ARRAY`   | `_len`                       | `NPVector[np.DATA] | list[str]`
-    Array (2D+) - complex | `ARRAY`   | `_tag == ARRAY`   | `_len` (outermost dimension) | `bytes`
-
-    An array is encoded using `_len >= 0`
-    while a scalar value is encoded using `_len == -1`.
+    Metadata Value Type   | length                  | major tag | minor tag         | type of the value `_val`
+    --------------------- | ----------------------- | --------- | ----------------- | --------------------------------
+    Scalar                | `_len == -1`            | `_tag`    | N/A               | `np.DATA | str`
+    Array (1D)            | `_len >= 0`             | `ARRAY`   | `_tag != ARRAY`   | `NPVector[np.DATA] | list[str]`
+    Array (2D+) - complex | `_len >= 0` (outermost) | `ARRAY`   | `_tag == ARRAY`   | `bytes`
 
     Note that `_len` on an 1D array is NOT trusted
     (the correct length is (re)computed on serialization).
