@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Callable
-from typing import TYPE_CHECKING, BinaryIO, Self
+from typing import TYPE_CHECKING, BinaryIO, Self, final
 
 import numpy as np
 
@@ -96,6 +96,7 @@ class NumPyBackedGGUFTensor[Q: GGMLQuantizationTypeBase = GGMLQuantizationType](
         writer.write(self.data)
 
 
+@final
 class WriteAmountCheckedBinaryIO(MockBinaryIO):
     __orig: BinaryIO
     amount: int
